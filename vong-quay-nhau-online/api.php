@@ -278,7 +278,7 @@ case 'leave':
 case 'pick':
     post();
     $target = isset($in['targetId']) ? (string) $in['targetId'] : '';
-    $isAdm = admin();
+    $isAdm = !empty($_SERVER["HTTP_X_CSRF"]) && admin(); // trang người chơi không gửi CSRF → luôn xử lý như người chơi
     if ($isAdm) needAdmin();
     list($d) = mutate(function (&$d) use ($target, $th, $isAdm) {
         $sp = $d['spin'];
@@ -405,7 +405,7 @@ case 'saveSettings':
 
 case 'spin':
     post();
-    $isAdm = admin();
+    $isAdm = !empty($_SERVER["HTTP_X_CSRF"]) && admin(); // trang người chơi không gửi CSRF → luôn xử lý như người chơi
     if ($isAdm) needAdmin(); elseif (!$th) fail('Bạn chưa tham gia phòng', 401);
     list($d) = mutate(function (&$d) use ($isAdm, $th) {
         $now = ms();
