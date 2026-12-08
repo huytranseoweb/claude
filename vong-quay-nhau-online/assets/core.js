@@ -60,12 +60,13 @@ function showFinal(sp){
   const r=$('#result');r.innerHTML='';
   const b1=document.createElement('b');b1.textContent=sp.pname;
   const b2=document.createElement('b');b2.textContent=`${sp.prize.e} ${sp.prize.t}`;
-  r.append(b1,' trúng ',b2);
+  r.append(b1,sp.self?' tự quay trúng ':' trúng ',b2);
   let extra='';const a=sp.prize.a;
   if(sp.target)extra=`👉 ${sp.target}`;
   else if(a==='pick')extra=`⏳ Đang chờ ${sp.pname} chọn người...`;
   else if(a==='prev')extra='Chưa có người quay trước – được miễn! 😎';
   else if(a==='again')extra='🔁 Được quay thêm 1 lần nữa!';
+  if(!sp.self&&sp.by&&sp.by!=='Admin'){const s=document.createElement('span');s.className='extra';s.style.color='var(--mut)';s.textContent=`🎲 ${sp.by} quay`;r.appendChild(s);}
   if(extra){const s=document.createElement('span');s.className='extra';s.textContent=extra;r.appendChild(s);}
 }
 function reel(card,step,dur,final,pitch){return new Promise(res=>{
@@ -79,16 +80,19 @@ function reel(card,step,dur,final,pitch){return new Promise(res=>{
 async function animate(sp){
   G.anim=sp.id;
   $('#cPerson').classList.remove('win');$('#cPrize').classList.remove('win');
-  $('#result').innerHTML='<span class="wait">🎲 Chuẩn bị quay...</span>';
+  const who=sp.self?`${sp.pname} tự quay cho mình`:`${sp.by||'Admin'} đang quay`;
+  const setWait=t=>{const r=$('#result');r.innerHTML='';const s=document.createElement('span');s.className='wait';s.textContent=t;r.appendChild(s);};
+  setWait(`🎲 ${who} – chuẩn bị...`);
+  if(sp.self)showPerson({name:sp.pname,img:sp.pimg});
   const wait=sp.at-now();if(wait>0)await sleep(wait);
   if(G.anim!==sp.id)return;
-  $('#result').innerHTML='<span class="wait">🎲 Đang quay...</span>';
+  setWait(`🎲 ${who}...`);
   const el=now()-sp.at;
   const pl=G.st.players.length?G.st.players:[{name:sp.pname,img:sp.pimg}];
   const zs=G.st.prizes.filter(z=>z.w>0);
   let cp=null,cz=null;
   await Promise.all([
-    reel($('#cPerson'),()=>{cp=rndOther(pl,cp);showPerson(cp);},sp.dur*.7-el,()=>showPerson({name:sp.pname,img:sp.pimg}),420),
+    reel($('#cPerson'),()=>{cp=rndOther(pl,cp);showPerson(cp);},sp.self?0:sp.dur*.7-el,()=>showPerson({name:sp.pname,img:sp.pimg}),420),
     reel($('#cPrize'),()=>{cz=rndOther(zs,cz);showPrize(cz);},sp.dur-el,()=>showPrize(sp.prize),300)
   ]);
   if(G.anim!==sp.id)return;
@@ -127,7 +131,7 @@ function renderHistory(box,limit=60){
   if(!list.length){box.innerHTML='<div class="empty">Chưa có lượt quay nào 🍻</div>';return;}
   const total=visibleHistory().length;
   list.forEach((h,i)=>{const it=document.createElement('div');it.className='item';it.appendChild(mkAvatar({name:h.name,img:h.img}));
-    const t=document.createElement('div');t.className='t';t.textContent=h.name;const sm=document.createElement('small');sm.textContent=`${h.e} ${h.t}${h.target?' → '+h.target:''}`;t.appendChild(sm);it.appendChild(t);
+    const t=document.createElement('div');t.className='t';t.textContent=h.name;const sm=document.createElement('small');sm.textContent=`${h.self?'🙋 ':''}${h.e} ${h.t}${h.target?' → '+h.target:''}${!h.self&&h.by&&h.by!=='Admin'?' · '+h.by+' quay':''}`;t.appendChild(sm);it.appendChild(t);
     const n=document.createElement('small');n.className='hint';n.textContent='#'+(total-i);it.appendChild(n);box.appendChild(it);});
 }
 function renderRank(box){

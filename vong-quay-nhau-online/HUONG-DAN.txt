@@ -13,7 +13,14 @@ SỬ DỤNG
 - Máy tổng (laptop nối TV/máy chiếu): https://tenmien.com/quay/admin.html → đăng nhập.
 - Người chơi: quét mã QR trên máy tổng hoặc vào https://tenmien.com/quay/
   → nhập tên → chọn ảnh có sẵn (hoặc chụp / tải ảnh lên) → chờ admin duyệt.
-- Admin bấm QUAY (hoặc phím Space): tất cả điện thoại quay cùng lúc.
+- Admin bấm QUAY (hoặc phím Space), hoặc từng thành viên bấm QUAY trên điện thoại:
+  tất cả máy quay cùng lúc, kết quả hiện chung cho mọi người.
+- Cách chơi (chọn ngay dưới nút QUAY trên máy tổng):
+  + Random ai cũng được: ai bấm quay cũng random 1 người bất kỳ (kể cả người bấm).
+  + Loại người quay: thành viên bấm quay sẽ trúng người khác, không trúng chính mình.
+  + Tự quay cho mình: thành viên bấm quay nhận phần thưởng cho chính mình.
+  (Admin quay thì luôn random 1 người. Công tắc "Cho thành viên tự bấm quay" để bật/tắt nút quay trên điện thoại.
+   Một người không được quay 2 lần liên tiếp, trừ khi trúng "Quay lại".)
 - Người trúng sẽ thấy "BẠN TRÚNG!" và rung máy; mục "Chọn người" thì người trúng tự chọn trên điện thoại
   (hoặc admin bấm "Chọn hộ").
 

@@ -43,6 +43,8 @@
     </div>
     <button class="spin" id="bSpin">🎲 QUAY</button>
     <div class="hint">Nhấn <b>Space</b> hoặc <b>Enter</b> để quay</div>
+    <div class="row" style="justify-content:center"><span class="hint">Cách chơi:</span><select id="qMode" style="width:auto"><option value="random">🎲 Random ai cũng được (kể cả người quay)</option><option value="others">🚫 Loại người quay (quay cho người khác)</option><option value="self">🙋 Người quay nhận thưởng cho chính mình</option></select><label class="row hint" style="gap:6px;cursor:pointer"><span class="switch"><input type="checkbox" id="qSelf"><span></span></span>Cho thành viên tự bấm quay</label></div>
+    <div class="hint" id="modeHint" style="text-align:center;max-width:620px"></div>
     <div class="result" id="result"></div>
     <button class="btn" id="bPickFor" hidden>👉 Chọn hộ người trúng</button>
     <div class="strip" id="strip"></div>
@@ -178,7 +180,9 @@ G.onState=(st)=>{
   $('#weak').hidden=!A.weakPass;
   const sp=st.spin,busy=!!G.anim;
   $('#bSpin').disabled=busy;
-  $('#bSpin').classList.toggle('pulse',!busy&&sp&&sp.prize.a==='again');
+  $('#bSpin').classList.toggle('pulse',!busy&&sp&&sp.prize.a==='again'&&sp.by==='Admin');
+  if(document.activeElement!==$('#qMode'))$('#qMode').value=st.settings.mode;$('#qSelf').checked=st.settings.selfSpin;
+  $('#modeHint').textContent=MODE_HINT[st.settings.mode]+(st.settings.selfSpin?'':' · Thành viên đang KHÔNG được tự quay.');
   $('#bPickFor').hidden=!(sp&&!busy&&sp.prize.a==='pick'&&!sp.targetId);
   if(sp&&sp.targetId&&$('#mPick').classList.contains('on'))closeModal('#mPick');
   const pend=A.players.filter(p=>p.status==='pending');
@@ -241,6 +245,9 @@ $('#bAddP').onclick=async()=>{const name=$('#aName').value.trim();if(!name)retur
   const data={name};if(aSel&&aSel.gid)data.gid=aSel.gid;if(aSel&&aSel.image)data.image=aSel.image;
   try{await act('addPlayer',data);toast('✅ Đã thêm '+name);$('#aName').value='';aSel=null;$('#aOk').textContent='';renderGalleryLists();}catch(e){}};
 
+const MODE_HINT={random:'Admin hoặc thành viên bấm quay đều random 1 người bất kỳ.',others:'Thành viên bấm quay sẽ quay cho người khác (không trúng chính mình). Admin quay thì random tất cả.',self:'Thành viên bấm quay sẽ nhận phần thưởng cho chính mình. Admin quay thì random 1 người.'};
+$('#qMode').onchange=e=>act('saveSettings',{mode:e.target.value}).then(()=>toast('✅ Đã đổi cách chơi'),()=>{});
+$('#qSelf').onchange=e=>act('saveSettings',{selfSpin:e.target.checked}).catch(()=>{});
 const ACTIONS={'':'—',pick:'Chọn người',again:'Quay lại',prev:'Người quay trước'};
 function renderPrizes(){
   const tb=$('#zList');tb.innerHTML='';

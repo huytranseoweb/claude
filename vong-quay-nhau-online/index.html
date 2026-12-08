@@ -52,7 +52,8 @@
       <div class="x">×</div>
       <div class="card" id="cPrize"><span class="lbl">PHẦN THƯỞNG</span><div class="pemoji" id="zEmoji">🎁</div><div class="ptitle" id="zTitle">???</div><div class="pdesc" id="zDesc"></div></div>
     </div>
-    <div class="result" id="result"><span class="wait">Chờ admin bấm quay<span class="dots"></span></span></div>
+    <div class="result" id="result"><span class="wait">Chờ lượt quay<span class="dots"></span></span></div>
+    <div style="text-align:center"><button class="spin full" id="bSpin">🎲 QUAY</button><div class="hint" id="modeHint" style="margin-top:8px"></div></div>
     <h3>📜 Lịch sử</h3>
     <div class="list" id="hist"></div>
   </section>
@@ -106,6 +107,10 @@ $('#jGo').onclick=async()=>{
 };
 $('#wEdit').onclick=async()=>{try{await api('leave',{});}catch(e){}localStorage.removeItem(TOKEN_KEY);me=null;galKey='';forceRefresh();view('vJoin');};
 $('#bLeave').onclick=async()=>{if(!confirm('Rời khỏi phòng chơi?'))return;try{await api('leave',{});}catch(e){}localStorage.removeItem(TOKEN_KEY);location.reload();};
+let spinning=false;
+$('#bSpin').onclick=async()=>{if(spinning||G.anim)return;spinning=true;$('#bSpin').disabled=true;unlockAudio();
+  try{const j=await api('spin',{});ingest(j);}catch(e){toast(e.message);}
+  spinning=false;G.onState&&G.st&&G.onState(G.st,G.st);};
 $('#bSound').onclick=e=>toggleSound(e.currentTarget);$('#bSound').textContent=SOUND?'🔊':'🔇';
 
 /* ---------- game ---------- */
@@ -130,6 +135,12 @@ G.onState=(st)=>{
   if(me.status!=='ok'){view('vWait');paint($('#wA'),me);$('#wN').textContent=me.name;return;}
   view('vGame');paint($('#meA'),me);$('#meN').textContent=me.name;
   renderHistory($('#hist'),30);checkPick(st);
+  const s=st.settings,sp=st.spin,b=$('#bSpin');
+  b.hidden=!s.selfSpin;
+  b.disabled=!!G.anim||spinning;
+  b.textContent=s.mode==='self'?'🎲 TỰ QUAY CHO MÌNH':s.mode==='others'?'🎲 QUAY CHO NGƯỜI KHÁC':'🎲 QUAY';
+  b.classList.toggle('pulse',!G.anim&&!!sp&&sp.prize.a==='again'&&sp.by===me.name);
+  $('#modeHint').textContent=!s.selfSpin?'Admin sẽ quay cho mọi người':s.mode==='self'?'Bạn quay → phần thưởng dành cho chính bạn':s.mode==='others'?'Bạn quay → trúng người khác, không trúng bạn':'Bạn quay → random bất kỳ ai, kể cả bạn';
 };
 G.onError=e=>{if(e)toast('⚠️ '+e.message);};
 if(!localStorage.getItem(TOKEN_KEY))view('vJoin');

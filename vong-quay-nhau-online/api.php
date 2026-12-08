@@ -73,7 +73,7 @@ function defaultPrizes() {
 }
 function defaults() {
     return ['rev' => 0, 'title' => 'VÒNG QUAY NHẬU',
-        'settings' => ['autoApprove' => false, 'fair' => true, 'dur' => 5, 'confetti' => true],
+        'settings' => ['autoApprove' => false, 'fair' => true, 'dur' => 5, 'confetti' => true, 'selfSpin' => true, 'mode' => 'random'],
         'players' => [], 'gallery' => [], 'prizes' => defaultPrizes(), 'bag' => [], 'history' => [], 'spin' => null];
 }
 function decodeState($s) {
@@ -201,7 +201,7 @@ function pub($d, $th) {
     foreach ($d['gallery'] as $g) if (!isset($claimed[$g['id']])) $free[] = ['id' => $g['id'], 'url' => $g['url']];
     $s = $d['settings'];
     $o = ['ok' => true, 'rev' => $d['rev'], 'now' => ms(), 'title' => $d['title'],
-        'settings' => ['dur' => $s['dur'], 'fair' => $s['fair'], 'confetti' => $s['confetti']],
+        'settings' => ['dur' => $s['dur'], 'fair' => $s['fair'], 'confetti' => $s['confetti'], 'selfSpin' => $s['selfSpin'], 'mode' => $s['mode']],
         'players' => $ok, 'prizes' => $d['prizes'], 'spin' => $d['spin'], 'bag' => $d['bag'],
         'history' => array_slice($d['history'], 0, 60), 'gallery' => $free, 'me' => $me];
     if (admin()) {
@@ -396,48 +396,76 @@ case 'saveSettings':
     list($d) = mutate(function (&$d) use ($in) {
         if (isset($in['title'])) $d['title'] = cut(trim($in['title']), 40) ?: 'VÒNG QUAY NHẬU';
         $s = &$d['settings'];
-        foreach (['autoApprove', 'fair', 'confetti'] as $k) if (isset($in[$k])) $s[$k] = (bool) $in[$k];
+        foreach (['autoApprove', 'fair', 'confetti', 'selfSpin'] as $k) if (isset($in[$k])) $s[$k] = (bool) $in[$k];
         if (isset($in['dur'])) $s['dur'] = max(2, min(12, round((float) $in['dur'] * 2) / 2));
+        if (isset($in['mode']) && in_array($in['mode'], ['random', 'others', 'self'], true)) $s['mode'] = $in['mode'];
         if (!$s['fair']) $d['bag'] = [];
     });
     out(pub($d, $th));
 
 case 'spin':
-    post(); needAdmin();
-    list($d) = mutate(function (&$d) {
+    post();
+    $isAdm = admin();
+    if ($isAdm) needAdmin(); elseif (!$th) fail('Bạn chưa tham gia phòng', 401);
+    list($d) = mutate(function (&$d) use ($isAdm, $th) {
         $now = ms();
+        $self = null;
+        if (!$isAdm) {
+            if (empty($d['settings']['selfSpin'])) throw new Fail('Admin đang tắt chế độ tự quay');
+            $i = meIdx($d, $th);
+            if ($i < 0 || $d['players'][$i]['status'] !== 'ok') throw new Fail('Bạn chưa được duyệt');
+            $self = $d['players'][$i]['id'];
+            $h0 = $d['history'] ? $d['history'][0] : null;
+            if ($h0 && isset($h0['byId']) && $h0['byId'] === $self && (!isset($h0['a']) || $h0['a'] !== 'again')) throw new Fail('Bạn vừa quay rồi, nhường người khác nhé 😄');
+        }
         if ($d['spin'] && $now < $d['spin']['at'] + $d['spin']['dur']) throw new Fail('Đang quay, chờ chút...');
         $ok = [];
         foreach ($d['players'] as $p) if ($p['status'] === 'ok') $ok[$p['id']] = $p;
         if (!$ok) throw new Fail('Chưa có người chơi nào được duyệt');
         $zs = array_values(array_filter($d['prizes'], function ($z) { return $z['w'] > 0; }));
         if (!$zs) throw new Fail('Chưa có mục thưởng nào');
-        $ids = array_keys($ok);
+        $mode = $d['settings']['mode'];
         $last = $d['history'] ? $d['history'][0]['pid'] : null;
-        if ($d['settings']['fair']) {
-            $d['bag'] = array_values(array_filter($d['bag'], function ($i) use ($ok) { return isset($ok[$i]); }));
-            if (!$d['bag']) {
-                $d['bag'] = $ids; shuffle($d['bag']);
-                if (count($d['bag']) > 1 && $d['bag'][0] === $last) $d['bag'][] = array_shift($d['bag']);
-            }
-            $pid = array_shift($d['bag']);
+        $isSelf = $self !== null && $mode === 'self';
+        if ($isSelf) {
+            $pid = $self;
+            $d['bag'] = array_values(array_diff($d['bag'], [$self]));
         } else {
-            $pool = count($ids) > 1 ? array_values(array_diff($ids, [$last])) : $ids;
-            $pid = $pool[random_int(0, count($pool) - 1)];
+            // chế độ "loại người quay": người bấm quay không nằm trong danh sách random
+            $ids = array_keys($ok);
+            if ($self !== null && $mode === 'others') {
+                $ids = array_values(array_diff($ids, [$self]));
+                if (!$ids) throw new Fail('Cần ít nhất 2 người chơi để quay cho người khác');
+            }
+            if ($d['settings']['fair']) {
+                $d['bag'] = array_values(array_filter($d['bag'], function ($i) use ($ok) { return isset($ok[$i]); }));
+                $cand = array_values(array_intersect($d['bag'], $ids));
+                if (!$cand) {
+                    $d['bag'] = array_keys($ok); shuffle($d['bag']);
+                    if (count($d['bag']) > 1 && $d['bag'][0] === $last) $d['bag'][] = array_shift($d['bag']);
+                    $cand = array_values(array_intersect($d['bag'], $ids));
+                }
+                $pid = $cand[0];
+                $d['bag'] = array_values(array_diff($d['bag'], [$pid]));
+            } else {
+                $pool = count($ids) > 1 ? array_values(array_diff($ids, [$last])) : $ids;
+                $pid = $pool[random_int(0, count($pool) - 1)];
+            }
         }
+        $byName = $self !== null ? $ok[$self]['name'] : 'Admin';
         $sum = 0; foreach ($zs as $z) $sum += $z['w'];
         $r = random_int(1, $sum); $prize = $zs[0];
         foreach ($zs as $z) { $r -= $z['w']; if ($r <= 0) { $prize = $z; break; } }
         $p = $ok[$pid];
         $sp = ['id' => rid(5), 'pid' => $pid, 'pname' => $p['name'], 'pimg' => $p['img'],
             'prize' => ['e' => $prize['e'], 't' => $prize['t'], 'd' => $prize['d'], 'a' => $prize['a']],
-            'at' => $now + 1500, 'dur' => (int) ($d['settings']['dur'] * 1000), 'target' => null, 'targetId' => null];
+            'at' => $now + 1500, 'dur' => (int) ($d['settings']['dur'] * 1000), 'target' => null, 'targetId' => null, 'self' => $isSelf, 'by' => $byName];
         if ($prize['a'] === 'prev' && $d['history'] && $d['history'][0]['pid'] !== $pid) {
             $sp['target'] = $d['history'][0]['name']; $sp['targetId'] = $d['history'][0]['pid'];
         }
         $d['spin'] = $sp;
         array_unshift($d['history'], ['sid' => $sp['id'], 'pid' => $pid, 'name' => $p['name'], 'img' => $p['img'],
-            'e' => $prize['e'], 't' => $prize['t'], 'target' => $sp['target'], 'targetId' => $sp['targetId'], 'ts' => time()]);
+            'e' => $prize['e'], 't' => $prize['t'], 'a' => $prize['a'], 'self' => $isSelf, 'by' => $byName, 'byId' => $self, 'target' => $sp['target'], 'targetId' => $sp['targetId'], 'ts' => time()]);
         $d['history'] = array_slice($d['history'], 0, 500);
     });
     out(pub($d, $th));
