@@ -1,0 +1,26 @@
+VÒNG QUAY NHẬU – BẢN ONLINE NHIỀU MÁY (PHP)
+==========================================
+
+YÊU CẦU HOSTING: PHP 7.2 trở lên (cPanel / DirectAdmin đều được), có GD càng tốt. KHÔNG cần MySQL.
+
+CÀI ĐẶT
+1. Upload file zip vào public_html (hoặc thư mục con, ví dụ public_html/quay) rồi Extract.
+2. Mở config.php → đổi ADMIN_PASS thành mật khẩu của anh.
+3. Đảm bảo 2 thư mục data/ và uploads/ có quyền ghi (755, nếu lỗi thì 775).
+4. Nên bật SSL (https) để điện thoại mở được camera.
+
+SỬ DỤNG
+- Máy tổng (laptop nối TV/máy chiếu): https://tenmien.com/quay/admin.html → đăng nhập.
+- Người chơi: quét mã QR trên máy tổng hoặc vào https://tenmien.com/quay/
+  → nhập tên → chọn ảnh có sẵn (hoặc chụp / tải ảnh lên) → chờ admin duyệt.
+- Admin bấm QUAY (hoặc phím Space): tất cả điện thoại quay cùng lúc.
+- Người trúng sẽ thấy "BẠN TRÚNG!" và rung máy; mục "Chọn người" thì người trúng tự chọn trên điện thoại
+  (hoặc admin bấm "Chọn hộ").
+
+CÀI ĐẶT TRÊN MÁY TỔNG (nút ⚙️)
+- Kho ảnh: tải sẵn ảnh của mọi người để họ chỉ việc chọn.
+- Thêm người: thêm người không có điện thoại.
+- Mục thưởng: sửa tên, mô tả, tỉ lệ trúng, hành động.
+- Tùy chọn: tự động duyệt, xoay vòng công bằng, thời gian quay, chơi ván mới.
+
+SAO LƯU: dữ liệu nằm trong data/state.php, ảnh nằm trong uploads/.

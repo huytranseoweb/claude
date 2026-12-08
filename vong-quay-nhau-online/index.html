@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120b24">
+<title>Vòng Quay Nhậu – Tham gia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="player">
+<canvas id="fx"></canvas>
+<div class="wrap">
+
+  <!-- JOIN -->
+  <section id="vJoin" class="join" hidden>
+    <h1 class="brand" data-title>VÒNG QUAY NHẬU</h1>
+    <p class="sub">Nhập tên và chọn ảnh để vào phòng 🍻</p>
+    <label class="fl" for="jName">1. Tên của bạn</label>
+    <input id="jName" maxlength="30" placeholder="VD: Huy Trần" autocomplete="nickname">
+    <label class="fl">2. Chọn ảnh của bạn</label>
+    <div class="gal" id="jGal"></div>
+    <div class="or" id="jOr">— không thấy ảnh của mình? —</div>
+    <div class="row">
+      <label class="btn big">📷 Chụp ảnh<input type="file" accept="image/*" capture="user" id="jCam" hidden></label>
+      <label class="btn big">🖼️ Tải ảnh lên<input type="file" accept="image/*" id="jFile" hidden></label>
+    </div>
+    <div class="prev" id="jPrev" hidden><div class="avatar" id="jPrevA"></div><div><b>Ảnh của bạn</b><div class="hint">Đã chọn ✓</div></div></div>
+    <button class="spin full" id="jGo" style="margin-top:22px">THAM GIA</button>
+  </section>
+
+  <!-- WAIT -->
+  <section id="vWait" class="center" hidden>
+    <h1 class="brand" data-title>VÒNG QUAY NHẬU</h1>
+    <div class="avatar" id="wA"></div>
+    <div class="pname" id="wN"></div>
+    <div style="font-size:18px;font-weight:700">⏳ Đang chờ admin duyệt<span class="dots"></span></div>
+    <div class="hint">Giữ màn hình này mở, duyệt xong sẽ tự vào game.</div>
+    <button class="btn" id="wEdit">✏️ Sửa tên / ảnh</button>
+  </section>
+
+  <!-- GAME -->
+  <section id="vGame" hidden>
+    <div class="topbar">
+      <div class="avatar mini" id="meA"></div><b id="meN"></b>
+      <button class="ibtn" id="bSound">🔊</button>
+      <button class="ibtn" id="bLeave">Rời phòng</button>
+    </div>
+    <div class="cards">
+      <div class="card" id="cPerson"><span class="lbl">NGƯỜI CHƠI</span><div class="avatar" id="pAvatar">?</div><div class="pname" id="pName">Ai sẽ là người may mắn?</div></div>
+      <div class="x">×</div>
+      <div class="card" id="cPrize"><span class="lbl">PHẦN THƯỞNG</span><div class="pemoji" id="zEmoji">🎁</div><div class="ptitle" id="zTitle">???</div><div class="pdesc" id="zDesc"></div></div>
+    </div>
+    <div class="result" id="result"><span class="wait">Chờ admin bấm quay<span class="dots"></span></span></div>
+    <h3>📜 Lịch sử</h3>
+    <div class="list" id="hist"></div>
+  </section>
+</div>
+
+<div class="big-msg" id="big"><div class="t1" id="bigT1"></div><div class="t2" id="bigT2"></div><button class="btn pri" onclick="this.parentNode.classList.remove('on')">OK</button></div>
+
+<div class="modal" id="mPick">
+  <div class="panel" style="width:min(640px,100%)">
+    <div class="panel-h"><h2 id="pickTitle">Chọn người</h2><button class="btn pri" id="bPickRand">🎲 Ngẫu nhiên</button><button class="btn" id="bPickLater">Để sau</button></div>
+    <div class="panel-b"><div class="pick-grid" id="pickGrid"></div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="assets/core.js"></script>
+<script>
+(()=>{
+let me=null,sel=null,galKey='',pickShownFor=null,pickLater=null,notifiedTarget=null;
+
+function view(v){['vJoin','vWait','vGame'].forEach(id=>$('#'+id).hidden=id!==v);}
+function setTitle(t){$$('[data-title]').forEach(e=>e.textContent=t);document.title=t;}
+
+/* ---------- join ---------- */
+function renderGallery(st){
+  const free=st.gallery||[];const key=free.map(g=>g.id).join(',');
+  if(sel&&sel.gid&&!free.some(g=>g.id===sel.gid)){sel=null;$('#jPrev').hidden=true;toast('Ảnh bạn chọn vừa có người lấy, chọn ảnh khác nhé');}
+  if(key===galKey)return;galKey=key;
+  const box=$('#jGal');box.innerHTML='';
+  $('#jOr').textContent=free.length?'— không thấy ảnh của mình? —':'Chưa có ảnh sẵn, hãy chụp hoặc tải ảnh của bạn lên 👇';
+  box.hidden=!free.length;
+  free.forEach(g=>{const d=document.createElement('div');d.className='g'+(sel&&sel.gid===g.id?' sel':'');d.style.backgroundImage=`url("${encodeURI(g.url)}")`;
+    d.onclick=()=>{sel={gid:g.id,img:g.url};$$('#jGal .g').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');showPrev();};box.appendChild(d);});
+}
+function showPrev(){$('#jPrev').hidden=!sel;if(sel)paint($('#jPrevA'),{name:$('#jName').value||'?',img:sel.img});}
+async function onFile(e){const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const data=await readImg(f);sel={image:data,img:data};$$('#jGal .g').forEach(x=>x.classList.remove('sel'));showPrev();}catch(err){toast(err.message);}}
+$('#jCam').onchange=onFile;$('#jFile').onchange=onFile;
+$('#jName').value=localStorage.getItem('vqn_name')||'';
+$('#jGo').onclick=async()=>{
+  const name=$('#jName').value.trim();
+  if(!name){toast('Nhập tên của bạn trước nhé');$('#jName').focus();return;}
+  if(!sel){toast('Chọn ảnh của bạn hoặc chụp/tải ảnh lên');return;}
+  const btn=$('#jGo');btn.disabled=true;btn.textContent='Đang gửi...';
+  try{
+    const j=await api('join',sel.gid?{name,gid:sel.gid}:{name,image:sel.image});
+    localStorage.setItem(TOKEN_KEY,j.token);localStorage.setItem('vqn_name',name);
+    sel=null;$('#jPrev').hidden=true;ingest(j.state);
+  }catch(e){toast(e.message);}
+  btn.disabled=false;btn.textContent='THAM GIA';
+};
+$('#wEdit').onclick=async()=>{try{await api('leave',{});}catch(e){}localStorage.removeItem(TOKEN_KEY);me=null;galKey='';forceRefresh();view('vJoin');};
+$('#bLeave').onclick=async()=>{if(!confirm('Rời khỏi phòng chơi?'))return;try{await api('leave',{});}catch(e){}localStorage.removeItem(TOKEN_KEY);location.reload();};
+$('#bSound').onclick=e=>toggleSound(e.currentTarget);$('#bSound').textContent=SOUND?'🔊':'🔇';
+
+/* ---------- game ---------- */
+function big(t1,t2){$('#bigT1').textContent=t1;$('#bigT2').textContent=t2;$('#big').classList.add('on');if(navigator.vibrate)navigator.vibrate([250,120,250,120,400]);clearTimeout(big._t);big._t=setTimeout(()=>$('#big').classList.remove('on'),5000);}
+G.onLand=sp=>{
+  if(me&&sp.pid===me.id){big('🎯 BẠN TRÚNG!',`${sp.prize.e} ${sp.prize.t}`);}
+};
+function checkPick(st){
+  const sp=st.spin;if(!me||!sp||G.anim)return;
+  if(sp.prize.a==='pick'&&sp.pid===me.id&&!sp.targetId&&pickShownFor!==sp.id&&pickLater!==sp.id&&st.players.length>1){
+    pickShownFor=sp.id;
+    setTimeout(()=>openPicker(sp,me.id,async p=>{try{const j=await api('pick',{targetId:p.id});closeModal('#mPick');ingest(j.state);beep(880,.2,'triangle',.1);}catch(e){toast(e.message);}}),1200);
+  }
+  if(sp.targetId===me.id&&notifiedTarget!==sp.id){notifiedTarget=sp.id;big('👉 BẠN ĐƯỢC GỌI TÊN!',`${sp.pname} – ${sp.prize.e} ${sp.prize.t}`);}
+  if(sp.targetId&&$('#mPick').classList.contains('on'))closeModal('#mPick');
+}
+$('#bPickLater').onclick=()=>{pickLater=G.st.spin&&G.st.spin.id;closeModal('#mPick');toast('Admin có thể chọn hộ bạn');};
+
+G.onState=(st)=>{
+  setTitle(st.title);me=st.me;
+  if(!me){view('vJoin');renderGallery(st);return;}
+  if(me.status!=='ok'){view('vWait');paint($('#wA'),me);$('#wN').textContent=me.name;return;}
+  view('vGame');paint($('#meA'),me);$('#meN').textContent=me.name;
+  renderHistory($('#hist'),30);checkPick(st);
+};
+G.onError=e=>{if(e)toast('⚠️ '+e.message);};
+if(!localStorage.getItem(TOKEN_KEY))view('vJoin');
+poll(1200);
+})();
+</script>
+</body>
+</html>
