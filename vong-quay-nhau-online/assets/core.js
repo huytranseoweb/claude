@@ -126,13 +126,15 @@ function forceRefresh(){G.rev=0;}
 
 /* ---------- shared renders ---------- */
 function visibleHistory(){const h=(G.st&&G.st.history)||[];return G.anim?h.filter(x=>x.sid!==G.anim):h;}
-function renderHistory(box,limit=60){
+function renderHistory(box,limit=60,onDel){
   box.innerHTML='';const list=visibleHistory().slice(0,limit);
   if(!list.length){box.innerHTML='<div class="empty">Chưa có lượt quay nào 🍻</div>';return;}
   const total=visibleHistory().length;
   list.forEach((h,i)=>{const it=document.createElement('div');it.className='item';it.appendChild(mkAvatar({name:h.name,img:h.img}));
     const t=document.createElement('div');t.className='t';t.textContent=h.name;const sm=document.createElement('small');sm.textContent=`${h.self?'🙋 ':''}${h.e} ${h.t}${h.target?' → '+h.target:''}${!h.self&&h.by&&h.by!=='Admin'?' · '+h.by+' quay':''}`;t.appendChild(sm);it.appendChild(t);
-    const n=document.createElement('small');n.className='hint';n.textContent='#'+(total-i);it.appendChild(n);box.appendChild(it);});
+    const n=document.createElement('small');n.className='hint';n.textContent='#'+(total-i);it.appendChild(n);
+    if(onDel){const x=document.createElement('button');x.className='btn del';x.textContent='✕';x.title='Xóa lượt này';x.onclick=()=>onDel(h);it.appendChild(x);}
+    box.appendChild(it);});
 }
 function renderRank(box){
   box.innerHTML='';const cnt={};

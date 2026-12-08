@@ -475,6 +475,48 @@ case 'resetBag':
     list($d) = mutate(function (&$d) { $d['bag'] = []; });
     out(pub($d, $th));
 
+case 'delHistory':
+    post(); needAdmin();
+    $sid = isset($in['sid']) ? (string) $in['sid'] : '';
+    list($d) = mutate(function (&$d) use ($sid) {
+        $d['history'] = array_values(array_filter($d['history'], function ($h) use ($sid) { return $h['sid'] !== $sid; }));
+        if ($d['spin'] && $d['spin']['id'] === $sid) $d['spin'] = null;
+    });
+    out(pub($d, $th));
+
+case 'editPlayer':
+    post(); needAdmin();
+    $id = isset($in['id']) ? (string) $in['id'] : '';
+    $name = cleanName(isset($in['name']) ? $in['name'] : '');
+    if ($name === '') fail('Tên không được để trống');
+    $gid = isset($in['gid']) ? (string) $in['gid'] : '';
+    $url = !empty($in['image']) ? saveImage($in['image']) : '';
+    list($d) = mutate(function (&$d) use ($id, $name, $gid, $url) {
+        $i = findIdx($d['players'], $id);
+        if ($i < 0) { if ($url) delUpload($url); throw new Fail('Không tìm thấy người chơi'); }
+        if (nameTaken($d, $name, $i)) { if ($url) delUpload($url); throw new Fail('Tên này đã có người dùng'); }
+        $p = &$d['players'][$i];
+        $img = null;
+        if ($gid !== '') {
+            $g = findIdx($d['gallery'], $gid);
+            if ($g < 0 || gidClaimedBy($d, $gid, $i) !== null) throw new Fail('Ảnh trong kho không còn trống');
+            $img = $d['gallery'][$g]['url'];
+        } elseif ($url) $img = $url;
+        if ($img !== null && $img !== $p['img']) {
+            if (!empty($p['own'])) delUpload($p['img']);
+            $p['img'] = $img; $p['gid'] = $gid; $p['own'] = $url !== '';
+        }
+        $p['name'] = $name;
+        foreach ($d['history'] as &$h) {
+            if ($h['pid'] === $id) { $h['name'] = $p['name']; $h['img'] = $p['img']; }
+            if (!empty($h['targetId']) && $h['targetId'] === $id) $h['target'] = $p['name'];
+        }
+        unset($h);
+        if ($d['spin'] && $d['spin']['pid'] === $id) { $d['spin']['pname'] = $p['name']; $d['spin']['pimg'] = $p['img']; }
+        if ($d['spin'] && !empty($d['spin']['targetId']) && $d['spin']['targetId'] === $id) $d['spin']['target'] = $p['name'];
+    });
+    out(pub($d, $th));
+
 case 'clearHistory':
     post(); needAdmin();
     list($d) = mutate(function (&$d) { $d['history'] = []; $d['spin'] = null; $d['bag'] = []; });

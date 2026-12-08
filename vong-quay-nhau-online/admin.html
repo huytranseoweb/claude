@@ -59,6 +59,7 @@
       <button class="tab" data-t="rank">BXH</button>
     </div>
     <button class="btn ok" id="bApproveAll" hidden>✓ Duyệt tất cả</button>
+    <button class="btn" id="bClearHist" hidden>🗑 Xóa toàn bộ lịch sử</button>
     <div class="list" id="side"></div>
   </aside>
 </div>
@@ -119,6 +120,19 @@
 
 <!-- QR BIG -->
 <div class="modal" id="mQR"><div class="qrbig"><h2 style="font-size:28px">📱 Quét để tham gia</h2><div id="qrB"></div><b id="joinUrl2" style="font-size:18px;word-break:break-all;text-align:center"></b><button class="btn pri" data-close="#mQR">Đóng</button></div></div>
+
+<!-- EDIT PLAYER -->
+<div class="modal" id="mEdit">
+  <div class="panel" style="width:min(640px,100%)">
+    <div class="panel-h"><h2>✏️ Sửa người chơi</h2><button class="btn" data-close="#mEdit">Hủy</button><button class="btn pri" id="eSave">💾 Lưu</button></div>
+    <div class="panel-b">
+      <div class="row" style="margin-bottom:14px;flex-wrap:nowrap"><div class="avatar" id="eA" style="width:84px;font-size:28px;border-width:3px"></div><input id="eName" maxlength="30" placeholder="Tên người chơi"></div>
+      <div class="hint" style="margin-bottom:8px">Thay ảnh: chọn ảnh trống trong kho hoặc tải ảnh mới</div>
+      <div class="gal" id="eGal" style="margin-bottom:12px"></div>
+      <label class="btn">🖼️ Tải ảnh mới<input type="file" id="eFile" accept="image/*" hidden></label>
+    </div>
+  </div>
+</div>
 
 <!-- PICK -->
 <div class="modal" id="mPick">
@@ -200,17 +214,34 @@ $$('aside .tab').forEach(b=>b.onclick=()=>{$$('aside .tab').forEach(x=>x.classLi
 function renderSide(){
   const box=$('#side');box.innerHTML='';
   $('#bApproveAll').hidden=!(sideTab==='pending'&&A.players.some(p=>p.status==='pending'));
-  if(sideTab==='hist')return renderHistory(box,300);
+  $('#bClearHist').hidden=!(sideTab==='hist'&&G.st.history.length);
+  if(sideTab==='hist')return renderHistory(box,300,h=>{if(confirm(`Xóa lượt: ${h.name} – ${h.t}?`))act('delHistory',{sid:h.sid}).catch(()=>{});});
   if(sideTab==='rank')return renderRank(box);
   const list=A.players.filter(p=>sideTab==='pending'?p.status==='pending':p.status==='ok');
   if(!list.length){box.innerHTML=`<div class="empty">${sideTab==='pending'?'Không có ai đang chờ duyệt.<br>Cho mọi người quét mã QR ở trên 👆':'Chưa có người chơi.'}</div>`;return;}
   list.forEach(p=>{const it=document.createElement('div');it.className='item';it.appendChild(mkAvatar(p,'avatar'));
     const t=document.createElement('div');t.className='t';t.textContent=p.name;it.appendChild(t);
     if(p.status==='pending'){const ok=document.createElement('button');ok.className='btn ok';ok.textContent='✓';ok.title='Duyệt';ok.onclick=()=>act('approve',{id:p.id});it.appendChild(ok);}
+    const ed=document.createElement('button');ed.className='btn del';ed.style.color='var(--cyan)';ed.textContent='✏️';ed.title='Sửa tên / ảnh';ed.onclick=()=>openEdit(p);it.appendChild(ed);
     const x=document.createElement('button');x.className='btn del';x.textContent='✕';x.title=p.status==='pending'?'Từ chối':'Xóa khỏi phòng';
     x.onclick=()=>{if(p.status==='pending'||confirm(`Xóa ${p.name} khỏi phòng?`))act('remove',{id:p.id});};it.appendChild(x);box.appendChild(it);});
 }
 $('#bApproveAll').onclick=()=>act('approveAll',{});
+$('#bClearHist').onclick=()=>{if(confirm('Xóa TOÀN BỘ lịch sử quay?'))act('clearHistory',{}).then(()=>toast('✅ Đã xóa lịch sử'),()=>{});};
+let eP=null,eSel=null;
+function openEdit(p){
+  eP=p;eSel=null;$('#eName').value=p.name;paint($('#eA'),p);
+  const g=$('#eGal');g.innerHTML='';
+  A.gallery.filter(x=>!x.by).forEach(x=>{const d=document.createElement('div');d.className='g';d.style.backgroundImage=`url("${encodeURI(x.url)}")`;
+    d.onclick=()=>{eSel={gid:x.id};$$('#eGal .g').forEach(y=>y.classList.remove('sel'));d.classList.add('sel');paint($('#eA'),{name:p.name,img:x.url});};g.appendChild(d);});
+  if(!g.children.length)g.innerHTML='<div class="hint" style="grid-column:1/-1">Kho không còn ảnh trống.</div>';
+  $('#mEdit').classList.add('on');$('#eName').focus();
+}
+$('#eFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const img=await readImg(f);eSel={image:img};$$('#eGal .g').forEach(y=>y.classList.remove('sel'));paint($('#eA'),{name:eP.name,img});}catch(err){toast(err.message);}};
+$('#eSave').onclick=async()=>{if(!eP)return;const name=$('#eName').value.trim();if(!name)return toast('Nhập tên');
+  const data={id:eP.id,name};if(eSel&&eSel.gid)data.gid=eSel.gid;if(eSel&&eSel.image)data.image=eSel.image;
+  const b=$('#eSave');b.disabled=true;try{await act('editPlayer',data);closeModal('#mEdit');toast('✅ Đã cập nhật '+name);}catch(e){}b.disabled=false;};
+$('#eName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#eSave').click();});
 async function act(a,data){try{const j=await api(a,data);if(j.rev)ingest(j);else forceRefresh();return j;}catch(e){toast(e.message);throw e;}}
 
 /* ---------- settings ---------- */
