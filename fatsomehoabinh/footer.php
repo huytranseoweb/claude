@@ -40,8 +40,8 @@
 			$m    = wp_get_nav_menu_object( $locs[ $loc ] );
 			?>
 			<div class="footer-col">
-				<h4><?php echo esc_html( $m ? $m->name : '' ); ?></h4>
-				<?php wp_nav_menu( array( 'theme_location' => $loc, 'container' => false, 'menu_class' => 'footer-menu', 'depth' => 1 ) ); ?>
+				<?php if ( 4 !== $i ) : ?><h4><?php echo esc_html( $m ? $m->name : '' ); ?></h4><?php endif; ?>
+				<?php wp_nav_menu( array( 'theme_location' => $loc, 'container' => false, 'menu_class' => 'footer-menu' . ( 4 === $i ? ' footer-menu--heads' : '' ), 'depth' => 1 ) ); ?>
 			</div>
 		<?php endfor; ?>
 	</div>

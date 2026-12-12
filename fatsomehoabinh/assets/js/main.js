@@ -133,4 +133,46 @@
 		var m = e.target.closest('.fhb-modal');
 		if (m) setTimeout(function () { closeModal(m); }, 2500);
 	});
+
+	/* ---------- Mega menu (bấm để mở) ---------- */
+	var megaItems = $$('.menu-primary .has-mega');
+	function closeMega() {
+		megaItems.forEach(function (li) { li.classList.remove('is-open'); var b = li.querySelector('.mega-toggle'); if (b) b.setAttribute('aria-expanded', 'false'); });
+		document.body.classList.remove('mega-open');
+	}
+	megaItems.forEach(function (li) {
+		var btn = li.querySelector('.mega-toggle');
+		btn.addEventListener('click', function (e) {
+			e.stopPropagation();
+			var open = li.classList.contains('is-open');
+			closeMega();
+			if (!open) { li.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); document.body.classList.add('mega-open'); }
+		});
+	});
+	document.addEventListener('click', function (e) { if (!e.target.closest('.has-mega')) closeMega(); });
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMega(); });
+
+	/* ---------- Tab đơn giản (bảng giá, quy trình) ---------- */
+	$$('[data-tabs-lite]').forEach(function (box) {
+		var btns = $$('[data-tab-lite]', box);
+		btns.forEach(function (b) {
+			b.addEventListener('click', function () {
+				btns.forEach(function (x) {
+					x.classList.remove('is-active');
+					var p = document.getElementById(x.dataset.tabLite); if (p) p.classList.remove('is-active');
+				});
+				b.classList.add('is-active');
+				var t = document.getElementById(b.dataset.tabLite); if (t) t.classList.add('is-active');
+			});
+		});
+	});
+
+	/* ---------- Tab neo (trang thương hiệu) ---------- */
+	$$('[data-anchor-tabs] a').forEach(function (a, i, all) {
+		a.addEventListener('click', function () { all.forEach(function (x) { x.classList.remove('is-active'); }); a.classList.add('is-active'); });
+	});
+
+	/* ---------- Mục lục & menu cẩm nang ---------- */
+	$$('[data-toc-toggle]').forEach(function (b) { b.addEventListener('click', function () { b.parentNode.classList.toggle('is-closed'); }); });
+	$$('[data-blog-toggle]').forEach(function (b) { b.addEventListener('click', function () { b.parentNode.classList.toggle('is-open'); }); });
 })();

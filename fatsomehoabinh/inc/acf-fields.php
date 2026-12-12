@@ -172,4 +172,43 @@ add_action( 'acf/init', function () {
 		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'post' ) ) ),
 		'position' => 'side',
 	) );
+
+	/* ================= THƯƠNG HIỆU ================= */
+	acf_add_local_field_group( array(
+		'key'      => 'group_fhb_brand',
+		'title'    => 'Hiển thị thương hiệu',
+		'fields'   => array(
+			fhb_f( 'brand_groups', 'Nhóm (trang Thương hiệu & mega menu)', 'checkbox', array( 'choices' => array( 'tbvs' => 'Thiết bị vệ sinh', 'bep' => 'Thiết bị bếp & gia dụng', 'gach' => 'Gạch ốp lát' ), 'return_format' => 'value' ) ),
+			fhb_f( 'brand_featured', 'Thương hiệu nổi bật (ô logo lớn)', 'true_false', array( 'ui' => 1 ) ),
+		),
+		'location' => array( array( array( 'param' => 'taxonomy', 'operator' => '==', 'value' => 'product_brand' ) ) ),
+	) );
+
+	/* ================= TRANG LẮP ĐẶT ================= */
+	acf_add_local_field_group( array(
+		'key'      => 'group_fhb_install',
+		'title'    => 'Nội dung trang lắp đặt',
+		'fields'   => array(
+			fhb_tab( 'Banner' ),
+			fhb_imgf( 'install_hero_image', 'Ảnh nền banner (1920x500)' ),
+			fhb_f( 'install_hero_title', 'Tiêu đề', 'text' ),
+			fhb_f( 'install_hero_desc', 'Mô tả', 'textarea', array( 'rows' => 2 ) ),
+			fhb_f( 'install_hero_cards', 'Thẻ nổi bật (mỗi dòng: icon|Tiêu đề|Mô tả) – icon: award, shield, tag, clock, truck, headset', 'textarea', array( 'rows' => 4 ) ),
+			fhb_tab( 'Bảng giá' ),
+			fhb_f( 'install_price_note_short', 'Ghi chú dưới tiêu đề', 'text' ),
+			fhb_f( 'install_prices', 'Bảng giá – dòng "# Tên tab" để tạo tab, các dòng sau: Hạng mục|Dịch vụ (Lắp đặt/Tháo dỡ/Lắp thay thế)|Đơn giá', 'textarea', array( 'rows' => 16 ) ),
+			fhb_f( 'install_price_note', 'Lưu ý cuối bảng giá', 'textarea', array( 'rows' => 2 ) ),
+			fhb_tab( 'Quy trình' ),
+			fhb_f( 'install_steps', 'Quy trình đặt lịch (mỗi dòng: Tiêu đề|Mô tả)', 'textarea', array( 'rows' => 4 ) ),
+			fhb_f( 'install_process', 'Quy trình lắp đặt – dòng "# Tên tab", các dòng sau là từng bước', 'textarea', array( 'rows' => 12 ) ),
+			fhb_tab( 'Công trình & chính sách' ),
+			fhb_f( 'install_gallery_title', 'Tiêu đề công trình thực tế (ảnh chèn ở trình soạn thảo bằng khối Thư viện ảnh)', 'text' ),
+			fhb_f( 'install_gallery_desc', 'Mô tả công trình', 'text' ),
+			fhb_f( 'install_policies', 'Chính sách (mỗi dòng: icon|Tiêu đề|Mô tả) – icon: tag, shield, headset, user', 'textarea', array( 'rows' => 4 ) ),
+			fhb_tab( 'Hỏi đáp' ),
+			fhb_f( 'install_faq', 'Câu hỏi (mỗi dòng: Câu hỏi|Trả lời)', 'textarea', array( 'rows' => 8 ) ),
+		),
+		'location' => array( array( array( 'param' => 'page_template', 'operator' => '==', 'value' => 'page-templates/lap-dat.php' ) ) ),
+		'position' => 'normal',
+	) );
 } );

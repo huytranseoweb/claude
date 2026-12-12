@@ -12,6 +12,8 @@ require FHB_DIR . '/inc/helpers.php';
 require FHB_DIR . '/inc/acf-fields.php';
 require FHB_DIR . '/inc/woocommerce.php';
 require FHB_DIR . '/inc/demo-import.php';
+require FHB_DIR . '/inc/menu.php';
+require FHB_DIR . '/inc/blog.php';
 
 add_action( 'after_setup_theme', function () {
 	load_theme_textdomain( 'fatsomehoabinh', FHB_DIR . '/languages' );
@@ -34,7 +36,8 @@ add_action( 'after_setup_theme', function () {
 		'footer_1'  => 'Footer cột 1',
 		'footer_2'  => 'Footer cột 2',
 		'footer_3'  => 'Footer cột 3',
-		'footer_4'  => 'Footer cột 4',
+		'footer_4'  => 'Footer cột 4 (dạng tiêu đề)',
+		'blog'      => 'Menu Cẩm nang',
 	) );
 	add_image_size( 'fhb-card', 400, 400, true );
 	add_image_size( 'fhb-blog', 640, 420, true );

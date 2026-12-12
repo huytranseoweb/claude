@@ -243,7 +243,16 @@ function fhb_breadcrumb() {
 		if ( $blog ) {
 			echo '<a href="' . esc_url( get_permalink( $blog ) ) . '">' . esc_html( get_the_title( $blog ) ) . '</a><span class="sep">/</span>';
 		}
-		echo '<span>' . esc_html( get_the_title() ) . '</span>';
+		$c = get_the_category();
+		if ( $c ) {
+			echo '<a href="' . esc_url( get_category_link( $c[0] ) ) . '">' . esc_html( $c[0]->name ) . '</a>';
+		}
+	} elseif ( is_category() || is_tag() ) {
+		$blog = get_option( 'page_for_posts' );
+		if ( $blog ) {
+			echo '<a href="' . esc_url( get_permalink( $blog ) ) . '">' . esc_html( get_the_title( $blog ) ) . '</a><span class="sep">/</span>';
+		}
+		echo '<span>' . esc_html( single_term_title( '', false ) ) . '</span>';
 	} elseif ( is_page() || is_singular() ) {
 		echo '<span>' . esc_html( get_the_title() ) . '</span>';
 	} elseif ( is_home() ) {

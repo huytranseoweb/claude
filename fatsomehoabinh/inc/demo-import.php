@@ -12,6 +12,7 @@ const FHB_DEMO_STEPS = array(
 	'products' => 'Sản phẩm mẫu',
 	'forms'    => 'Biểu mẫu Contact Form 7',
 	'content'  => 'Trang & bài viết',
+	'v2'       => 'Mega menu: thương hiệu, nhóm gạch, trang Thương hiệu/Lắp đặt, Cẩm nang',
 	'menus'    => 'Menu',
 	'home'     => 'Nội dung trang chủ (ACF)',
 );
@@ -449,45 +450,231 @@ function fhb_demo_menus() {
 		set_theme_mod( 'nav_menu_locations', $locs );
 		return $id;
 	};
-	$add_cat = function ( $menu, $slug, $parent = 0, $classes = '' ) {
-		$t = get_term_by( 'slug', $slug, 'product_cat' );
+	$cat = function ( $menu, $slug, $parent = 0, $classes = '', $tax = 'product_cat', $title = '' ) {
+		$t = get_term_by( 'slug', $slug, $tax );
 		if ( ! $t ) {
 			return 0;
 		}
-		return wp_update_nav_menu_item( $menu, 0, array( 'menu-item-object' => 'product_cat', 'menu-item-object-id' => $t->term_id, 'menu-item-type' => 'taxonomy', 'menu-item-parent-id' => $parent, 'menu-item-status' => 'publish', 'menu-item-classes' => $classes ) );
+		return wp_update_nav_menu_item( $menu, 0, array( 'menu-item-object' => $tax, 'menu-item-object-id' => $t->term_id, 'menu-item-type' => 'taxonomy', 'menu-item-parent-id' => $parent, 'menu-item-status' => 'publish', 'menu-item-classes' => $classes, 'menu-item-title' => $title ) );
 	};
-	$add_page = function ( $menu, $slug, $parent = 0, $title = '' ) {
+	$page = function ( $menu, $slug, $parent = 0, $title = '', $classes = '' ) {
 		$id = fhb_demo_page_id( $slug );
 		if ( ! $id ) {
 			return 0;
 		}
-		return wp_update_nav_menu_item( $menu, 0, array( 'menu-item-object' => 'page', 'menu-item-object-id' => $id, 'menu-item-type' => 'post_type', 'menu-item-parent-id' => $parent, 'menu-item-status' => 'publish', 'menu-item-title' => $title ) );
+		return wp_update_nav_menu_item( $menu, 0, array( 'menu-item-object' => 'page', 'menu-item-object-id' => $id, 'menu-item-type' => 'post_type', 'menu-item-parent-id' => $parent, 'menu-item-status' => 'publish', 'menu-item-title' => $title, 'menu-item-classes' => $classes ) );
+	};
+	$head = function ( $menu, $title, $parent ) {
+		return wp_update_nav_menu_item( $menu, 0, array( 'menu-item-title' => $title, 'menu-item-url' => '#', 'menu-item-status' => 'publish', 'menu-item-type' => 'custom', 'menu-item-parent-id' => $parent ) );
+	};
+	$mega = function ( $menu, $parent, $struct ) use ( $cat, $head ) {
+		foreach ( $struct as $title => $slugs ) {
+			$h = $head( $menu, $title, $parent );
+			foreach ( $slugs as $s => $label ) {
+				$cat( $menu, is_int( $s ) ? $label : $s, $h, '', 'product_cat', is_int( $s ) ? '' : $label );
+			}
+		}
 	};
 
 	$m = $make( 'Menu chính', 'primary' );
-	$add_cat( $m, 'gach-xa-kho', 0, 'is-hot' );
-	$g = $add_cat( $m, 'gach' );
-	foreach ( array( 'gach-lat-nen', 'gach-op-tuong', 'gach-bong', 'gach-gia-go', 'gach-terrazzo' ) as $s ) { $add_cat( $m, $s, $g ); }
-	$t = $add_cat( $m, 'thiet-bi-ve-sinh' );
-	foreach ( array( 'bon-cau', 'sen-tam', 'lavabo', 'voi-lavabo', 'bon-tam', 'phu-kien-ve-sinh' ) as $s ) { $add_cat( $m, $s, $t ); }
-	$b = $add_cat( $m, 'bep-gia-dung' );
-	foreach ( array( 'chau-rua-chen', 'may-hut-mui', 'bep-tu' ) as $s ) { $add_cat( $m, $s, $b ); }
-	wp_update_nav_menu_item( $m, 0, array( 'menu-item-title' => 'Thương hiệu', 'menu-item-url' => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ), 'menu-item-status' => 'publish', 'menu-item-type' => 'custom' ) );
-	$add_page( $m, 'dich-vu-lap-dat', 0, 'Lắp đặt' );
+	$cat( $m, 'gach-xa-kho', 0, 'is-hot' );
+	$g = $cat( $m, 'gach', 0, '', 'product_cat', 'Gạch, đá & sàn gỗ' );
+	$mega( $m, $g, array(
+		'Loại gạch'  => array( 'gach-lat-nen', 'gach-op-tuong', 'gach-bong', 'gach-gia-go', 'gach-terrazzo', 'gach-xa-kho' ),
+		'Kích thước' => array( 'gach-20x20' => '20 x 20 cm', 'gach-30x30' => '30 x 30 cm', 'gach-30x60' => '30 x 60 cm', 'gach-40x40' => '40 x 40 cm', 'gach-60x60' => '60 x 60 cm', 'gach-80x80' => '80 x 80 cm' ),
+		'Bề mặt'     => array( 'be-mat-mo' => 'Mờ', 'be-mat-bong' => 'Bóng', 'be-mat-nham' => 'Nhám' ),
+		'Vân gạch'   => array( 'van-da', 'van-go', 'van-xi-mang', 'gach-terrazzo' => 'Terrazzo', 'hoa-van' ),
+		'Không gian' => array( 'gach-phong-khach', 'gach-nha-bep', 'gach-nha-tam', 'gach-phong-ngu' ),
+	) );
+	$t = $cat( $m, 'thiet-bi-ve-sinh', 0, 'mega-icon' );
+	$mega( $m, $t, array(
+		'Thiết bị toilet' => array( 'bon-cau', 'nap-bon-cau', 'bon-tieu', 'voi-xit', 'van-day-cap' => 'Phụ kiện bồn cầu' ),
+		'Thiết bị lavabo' => array( 'lavabo', 'voi-lavabo' ),
+		'Thiết bị tắm'    => array( 'sen-tam', 'bon-tam', 'may-nuoc-nong' ),
+	) );
+	$page( $m, 'thuong-hieu', $t, 'Thương hiệu', 'mega-brands brands-tbvs' );
+	$b = $cat( $m, 'bep-gia-dung', 0, 'mega-icon' );
+	$mega( $m, $b, array(
+		'Thiết bị rửa chén' => array( 'chau-rua-chen' ),
+		'Thiết bị bếp'      => array( 'may-hut-mui', 'bep-tu' ),
+	) );
+	$page( $m, 'thuong-hieu', $b, 'Thương hiệu', 'mega-brands brands-bep' );
+	$page( $m, 'thuong-hieu', 0, 'Thương hiệu' );
+	$page( $m, 'dich-vu-lap-dat', 0, 'Lắp đặt' );
 
 	$s = $make( 'Menu phụ', 'secondary' );
-	$add_page( $s, 'cam-nang-nha-dep' );
+	$page( $s, 'cam-nang-nha-dep' );
+
+	$bl = $make( 'Menu Cẩm nang', 'blog' );
+	$sp = $cat( $bl, 'san-pham-gach-tbvs', 0, '', 'category' );
+	$cat( $bl, 'tu-van-chon-mua', $sp, '', 'category' );
+	$cat( $bl, 'danh-gia-san-pham', $sp, '', 'category' );
+	foreach ( array( 'lan-dau-lam-nha', 'phong-thuy', 'mau-nha-dep', 'video' ) as $c ) {
+		$cat( $bl, $c, 0, '', 'category' );
+	}
 
 	$f1 = $make( 'Về Hòa Bình', 'footer_1' );
-	$add_page( $f1, 'gioi-thieu' ); $add_page( $f1, 'du-an-ho-so-nang-luc' ); $add_page( $f1, 'lien-he' );
+	$page( $f1, 'gioi-thieu' ); $page( $f1, 'du-an-ho-so-nang-luc' ); $page( $f1, 'lien-he' );
 	$f2 = $make( 'Hướng dẫn', 'footer_2' );
-	$add_page( $f2, 'huong-dan-mua-hang' ); $add_page( $f2, 'huong-dan-thanh-toan' );
+	$page( $f2, 'huong-dan-mua-hang' ); $page( $f2, 'huong-dan-thanh-toan' );
 	$f3 = $make( 'Chính sách', 'footer_3' );
-	$add_page( $f3, 'chinh-sach-giao-hang' ); $add_page( $f3, 'chinh-sach-bao-hanh' ); $add_page( $f3, 'chinh-sach-bao-mat' );
+	$page( $f3, 'chinh-sach-giao-hang' ); $page( $f3, 'chinh-sach-bao-hanh' ); $page( $f3, 'chinh-sach-bao-mat' );
 	$f4 = $make( 'Dịch vụ', 'footer_4' );
-	$add_page( $f4, 'dich-vu-lap-dat' ); $add_page( $f4, 'cam-nang-nha-dep' );
-	return '6 menu';
+	$page( $f4, 'dich-vu-lap-dat', 0, 'Dịch vụ lắp đặt' ); $page( $f4, 'cam-nang-nha-dep' ); $page( $f4, 'thuong-hieu', 0, 'Thương hiệu' );
+	return '7 menu';
 }
+
+function fhb_demo_v2() {
+	$log = array();
+	// 1) Thêm thương hiệu, gán nhóm.
+	$brands = array(
+		'INAX' => array( 'tbvs,gach', 1 ), 'TOTO' => array( 'tbvs,bep', 1 ), 'American Standard' => array( 'tbvs,bep', 0 ), 'Caesar' => array( 'tbvs,bep', 0 ),
+		'Grohe' => array( 'tbvs,bep', 0 ), 'Viglacera' => array( 'tbvs,gach', 0 ), 'Cotto' => array( 'tbvs', 0 ), 'Duravit' => array( 'tbvs,bep', 0 ),
+		'Moen' => array( 'tbvs,bep', 0 ), 'Ariston' => array( 'tbvs,bep', 0 ), 'Taicera' => array( 'tbvs,gach', 0 ), 'Bosch' => array( 'bep', 0 ),
+		'Teka' => array( 'bep', 0 ), 'Malloca' => array( 'bep', 0 ), 'Hafele' => array( 'bep', 0 ), 'Kim Phong' => array( 'gach', 0 ),
+		'Prime' => array( 'gach', 0 ), 'Dong Tam' => array( 'gach', 0 ), 'Eurotile' => array( 'gach', 0 ), 'Vasta Stone' => array( 'gach', 0 ),
+	);
+	foreach ( $brands as $name => $cfg ) {
+		$label = 'Dong Tam' === $name ? 'Đồng Tâm' : $name;
+		$id    = fhb_demo_term( $label, 'product_brand', 0, sanitize_title( $name ) );
+		$im    = fhb_demo_img( 'brand-' . sanitize_title( $name ) . '.png' );
+		if ( $id && $im ) {
+			update_term_meta( $id, 'thumbnail_id', $im );
+		}
+		update_term_meta( $id, 'brand_groups', explode( ',', $cfg[0] ) );
+		update_term_meta( $id, '_brand_groups', 'field_fhb_brand_groups' );
+		update_term_meta( $id, 'brand_featured', $cfg[1] );
+		update_term_meta( $id, '_brand_featured', 'field_fhb_brand_featured' );
+	}
+	$log[] = count( $brands ) . ' thương hiệu';
+
+	// 2) Nhóm danh mục gạch phục vụ mega menu.
+	$groups = array(
+		array( 'Kích thước gạch', 'kich-thuoc-gach', 'tile-marble-white.jpg', array( array( 'Gạch 20x20', 'gach-20x20' ), array( 'Gạch 30x30', 'gach-30x30' ), array( 'Gạch 30x60', 'gach-30x60' ), array( 'Gạch 40x40', 'gach-40x40' ), array( 'Gạch 15x80', 'gach-15x80' ) ) ),
+		array( 'Vân gạch', 'van-gach', 'tile-marble-grey.jpg', array( array( 'Vân đá', 'van-da' ), array( 'Vân gỗ', 'van-go' ), array( 'Vân xi măng', 'van-xi-mang' ), array( 'Hoa văn', 'hoa-van' ) ) ),
+		array( 'Bề mặt gạch', 'be-mat-gach', 'tile-cement.jpg', array( array( 'Bề mặt mờ', 'be-mat-mo' ), array( 'Bề mặt bóng', 'be-mat-bong' ), array( 'Bề mặt nhám', 'be-mat-nham' ) ) ),
+	);
+	foreach ( $groups as $gi => $g ) {
+		$pid = fhb_demo_term( $g[0], 'product_cat', 0, $g[1], 20 + $gi );
+		update_term_meta( $pid, 'thumbnail_id', fhb_demo_img( $g[2] ) );
+		foreach ( $g[3] as $ci => $c ) {
+			fhb_demo_term( $c[0], 'product_cat', $pid, $c[1], $ci + 1 );
+		}
+	}
+	$size_map = array( '20 x 20 cm' => 'gach-20x20', '30 x 30 cm' => 'gach-30x30', '30 x 60 cm' => 'gach-30x60', '40 x 40 cm' => 'gach-40x40', '15 x 80 cm' => 'gach-15x80', '60 x 60 cm' => 'gach-60x60', '80 x 80 cm' => 'gach-80x80' );
+	$van_map  = array( 'marble' => 'van-da', 'Marble' => 'van-da', 'vân đá' => 'van-da', 'Calacatta' => 'van-da', 'Stone' => 'van-da', 'gỗ' => 'van-go', 'xi măng' => 'van-xi-mang', 'Cement' => 'van-xi-mang', 'bông' => 'hoa-van', 'Hoa Văn' => 'hoa-van' );
+	foreach ( fhb_demo_product_list() as $p ) {
+		$id = wc_get_product_id_by_sku( $p[1] );
+		if ( ! $id || 0 !== strpos( $p[1], 'HB-G' ) ) {
+			continue;
+		}
+		$add = array();
+		if ( isset( $size_map[ $p[9] ] ) ) {
+			$add[] = $size_map[ $p[9] ];
+		}
+		foreach ( $van_map as $needle => $slug ) {
+			if ( false !== mb_stripos( $p[0], $needle ) ) {
+				$add[] = $slug;
+				break;
+			}
+		}
+		$add[] = ( false !== mb_stripos( $p[0], 'bóng' ) ) ? 'be-mat-bong' : ( ( false !== mb_stripos( $p[0], 'chống trơn' ) ) ? 'be-mat-nham' : 'be-mat-mo' );
+		wp_set_object_terms( $id, array_filter( array_map( 'fhb_demo_tid', $add ) ), 'product_cat', true );
+	}
+	$log[] = 'nhóm danh mục gạch';
+
+	// 3) Trang Thương hiệu.
+	$bp = fhb_demo_page_id( 'thuong-hieu' );
+	if ( ! $bp ) {
+		$bp = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Các thương hiệu chính hãng tại Hòa Bình', 'post_name' => 'thuong-hieu' ) );
+	}
+	update_post_meta( $bp, '_wp_page_template', 'page-templates/thuong-hieu.php' );
+
+	// 4) Trang Lắp đặt.
+	$lp = fhb_demo_page_id( 'dich-vu-lap-dat' );
+	if ( $lp ) {
+		$gal = array();
+		foreach ( array( 'room-marble-grey.jpg', 'room-wood-oak.jpg', 'room-terrazzo.jpg', 'room-cement.jpg', 'toilet-3.jpg', 'room-marble-cream.jpg', 'bathtub-1.jpg', 'room-wood-walnut.jpg' ) as $f ) {
+			$gal[] = fhb_demo_img( $f );
+		}
+		$gal     = array_filter( $gal );
+		$content = '<!-- wp:gallery {"linkTo":"none","columns":4} --><figure class="wp-block-gallery has-nested-images columns-4 is-cropped">';
+		foreach ( $gal as $gid ) {
+			$content .= '<!-- wp:image {"id":' . $gid . ',"sizeSlug":"medium_large"} --><figure class="wp-block-image size-medium_large"><img src="' . esc_url( wp_get_attachment_image_url( $gid, 'medium_large' ) ) . '" alt="" class="wp-image-' . $gid . '"/></figure><!-- /wp:image -->';
+		}
+		$content .= '</figure><!-- /wp:gallery -->';
+		wp_update_post( array( 'ID' => $lp, 'post_title' => 'Lắp đặt', 'post_content' => $content ) );
+		update_post_meta( $lp, '_wp_page_template', 'page-templates/lap-dat.php' );
+		$vals = array(
+			'install_hero_image' => fhb_demo_img( 'room-cement.jpg' ),
+			'install_hero_title' => 'Dịch vụ lắp đặt thiết bị vệ sinh chuyên nghiệp',
+			'install_hero_desc'  => "Tự tin phục vụ bằng sự tận tâm và chuyên nghiệp.\nĐội ngũ kỹ thuật tay nghề cao, giá cả minh bạch.",
+			'install_hero_cards' => "award|Thợ giỏi|Có bằng cấp, qua kiểm tra tay nghề và đào tạo kỹ năng\nshield|Thẩm mỹ an toàn|Lắp đặt đúng chuẩn kỹ thuật, đảm bảo tính thẩm mỹ\ntag|Không phí ẩn|Công khai minh bạch mọi mức phí, không phát sinh\nclock|Nhanh, đúng hẹn|Triển khai đúng lịch cam kết với khách hàng",
+			'install_price_note_short' => '(*) Giá chưa bao gồm vật tư phát sinh',
+			'install_prices'     => "# Bồn cầu\nBồn cầu 2 khối + vòi xịt|Lắp đặt|500.000đ\nBồn cầu 2 khối|Tháo dỡ|200.000đ\nBồn cầu 1 khối + vòi xịt|Lắp đặt|600.000đ\nBồn cầu 1 khối|Tháo dỡ|200.000đ\nBộ xả bồn cầu|Lắp thay thế|400.000đ\nBồn cầu 1 khối nắp điện tử + vòi xịt|Lắp đặt|1.000.000đ\nBồn cầu treo tường (két âm + thân + nút nhấn)|Lắp đặt|2.000.000đ\nNắp rửa điện tử|Lắp đặt|350.000đ\nXịt vệ sinh|Lắp đặt|150.000đ\n# Lavabo\nLavabo đặt bàn + vòi|Lắp đặt|400.000đ\nLavabo âm bàn + vòi|Lắp đặt|500.000đ\nLavabo|Tháo dỡ|150.000đ\n# Sen tắm\nSen cây nóng lạnh|Lắp đặt|450.000đ\nSen tắm âm tường|Lắp đặt|900.000đ\nSen tắm|Lắp thay thế|300.000đ\n# Bồn tiểu\nBồn tiểu nam treo tường|Lắp đặt|500.000đ\n# Bồn tắm\nBồn tắm nằm xây|Lắp đặt|1.500.000đ\nBồn tắm độc lập|Lắp đặt|1.200.000đ\n# Thiết bị bếp\nChậu rửa chén + vòi|Lắp đặt|400.000đ\nMáy hút mùi|Lắp đặt|500.000đ\nBếp từ âm|Lắp đặt|350.000đ\n# Máy nước nóng\nMáy nước nóng trực tiếp|Lắp đặt|350.000đ\nMáy nước nóng gián tiếp|Lắp đặt|600.000đ",
+			'install_price_note' => 'Biểu phí lắp đặt là tiền công lắp đặt và chưa bao gồm vật tư phát sinh. Dịch vụ áp dụng tại khu vực phục vụ của Hòa Bình Home. Sản phẩm áp dụng theo quy định bảo hành hiện hành của các hãng.',
+			'install_steps'      => "🛒 Đặt hàng|Online, hotline hoặc trực tiếp tại cửa hàng\n📞 Xác nhận|Nhân viên gọi xác nhận đơn, đặt lịch giao & lắp đặt\n🚚 Giao và lắp đặt|Giao hàng & lắp đặt tận nơi theo lịch đã hẹn\n✅ Bàn giao|Vận hành thử, vệ sinh, bàn giao & thanh toán",
+			'install_process'    => "# Lắp đặt mới\nKiểm tra vị trí cần lắp đặt với bản vẽ kỹ thuật sản phẩm\nLắp sản phẩm và phụ kiện đi kèm (nếu có)\nKiểm tra các vị trí đấu nối (nguồn điện, nước), vị trí lắp ráp và ngoại quan sản phẩm\nVận hành thử nghiệm, vệ sinh sạch sẽ khu vực làm việc và bàn giao khách hàng\n# Lắp đặt thay thế\nKhảo sát hiện trạng thiết bị cũ\nTháo dỡ thiết bị cũ, xử lý mặt bằng\nLắp đặt thiết bị mới và phụ kiện\nVận hành thử nghiệm và bàn giao\n# Bồn cầu treo tường\nKiểm tra tường, vị trí két âm theo bản vẽ\nLắp khung két âm, đấu nối cấp thoát nước\nHoàn thiện tường, lắp thân bồn cầu và nút nhấn\nVận hành thử nghiệm, vệ sinh và bàn giao",
+			'install_gallery_title' => 'Các công trình thực tế do Hòa Bình lắp đặt',
+			'install_gallery_desc'  => 'Hòa Bình phục vụ: nhà phố, chung cư, biệt thự, nhà hàng, khách sạn, tòa nhà văn phòng…',
+			'install_policies'   => "tag|Chính sách giá cả|Công khai minh bạch, không phát sinh chi phí bất ngờ. Giải thích rõ ràng mọi chi phí trước khi thi công.\nshield|Chính sách bảo hành|Bảo hành theo đúng quy định hãng. Chịu trách nhiệm khi gặp lỗi kỹ thuật do quá trình lắp đặt.\nheadset|Hỗ trợ kỹ thuật|Hỗ trợ qua các kênh online. Tổng đài phản hồi và xử lý yêu cầu nhanh chóng.\nuser|Bảo mật thông tin|Cam kết bảo mật tuyệt đối thông tin cá nhân khách hàng, không chia sẻ cho bên thứ ba.",
+			'install_faq'        => "Thi công có làm ảnh hưởng đến phần đã hoàn thiện trong nhà không?|Đội ngũ lắp đặt sẽ che chắn và không làm ảnh hưởng đến các hạng mục đã hoàn thiện. Với sản phẩm cần khoan tường, kỹ thuật viên sẽ xin phép trước khi tiến hành.\nCó thể linh hoạt thời gian lắp đặt cho người bận rộn không?|Chúng tôi có thể sắp xếp lịch hẹn ngoài giờ hành chính. Hãy liên hệ để được hỗ trợ tận nơi.\nVì sao nên chọn thợ kỹ thuật Hòa Bình?|Đội ngũ được đào tạo bài bản về lắp đặt thiết bị vệ sinh, thường xuyên cập nhật kiến thức và tác phong chuyên nghiệp.\nHòa Bình có chịu trách nhiệm sự cố sau lắp đặt không?|Với sản phẩm do Hòa Bình vận chuyển và lắp đặt, chúng tôi chịu trách nhiệm bồi hoàn nếu xảy ra sự cố do thi công.\nHàng hóa có chính hãng không?|Cam kết 100% sản phẩm chính hãng, đầy đủ giấy tờ chứng nhận từ nhà phân phối.\nLắp đặt vào thời điểm nào là tiện lợi nhất?|Nên lắp khi các hạng mục khác trong nhà đã hoàn thành để tránh va chạm, giúp thi công nhanh và bàn giao hoàn hảo.",
+		);
+		foreach ( $vals as $k => $v ) {
+			update_field( 'field_fhb_' . $k, $v, $lp );
+		}
+	}
+
+	// 5) Chuyên mục & bài viết cẩm nang.
+	$sp   = fhb_demo_term( 'Sản phẩm', 'category', 0, 'san-pham-gach-tbvs' );
+	$cats = array(
+		'tu-van-chon-mua'   => fhb_demo_term( 'Tư vấn chọn mua', 'category', $sp, 'tu-van-chon-mua' ),
+		'danh-gia-san-pham' => fhb_demo_term( 'Đánh giá sản phẩm', 'category', $sp, 'danh-gia-san-pham' ),
+		'lan-dau-lam-nha'   => fhb_demo_term( 'Lần đầu làm nhà', 'category', 0, 'lan-dau-lam-nha' ),
+		'phong-thuy'        => fhb_demo_term( 'Phong thủy', 'category', 0, 'phong-thuy' ),
+		'mau-nha-dep'       => fhb_demo_term( 'Mẫu nhà đẹp', 'category', 0, 'mau-nha-dep' ),
+		'video'             => fhb_demo_term( 'Video', 'category', 0, 'video' ),
+	);
+	$posts = array(
+		array( 'Top 10 mẫu gạch giả đá hoa cương 60x60 đẹp, giá tốt', 'room-marble-grey.jpg', 'tu-van-chon-mua' ),
+		array( 'Tổng hợp mẫu gạch giả đá hoa cương 50x50 đẹp', 'room-marble-cream.jpg', 'tu-van-chon-mua' ),
+		array( 'Top mẫu gạch giả đá hoa cương 60x120 đẹp nhất', 'room-marble-white.jpg', 'tu-van-chon-mua' ),
+		array( 'Cách chọn màu ngói theo tuổi gia chủ chuẩn phong thủy', 'room-wood-walnut.jpg', 'phong-thuy' ),
+		array( 'Cách chọn gạch lát nền cho người mệnh Mộc thu hút tài lộc', 'room-wood-oak.jpg', 'phong-thuy' ),
+		array( 'Cách chọn gạch lát nền người mệnh Hỏa thu hút tài lộc', 'tile-pattern.jpg', 'phong-thuy' ),
+		array( 'Phong cách tối giản Minimalism là gì?', 'room-marble-white.jpg', 'mau-nha-dep' ),
+		array( 'Phong cách Indochine là gì? Cách ứng dụng cho nhà phố', 'tile-pattern.jpg', 'mau-nha-dep' ),
+		array( 'Mẫu tủ bếp ốp gạch đẹp, dễ vệ sinh', 'room-cement.jpg', 'mau-nha-dep' ),
+		array( 'Top mẫu gạch lát nền phong cách Địa Trung Hải đẹp tinh tế', 'room-terrazzo.jpg', 'danh-gia-san-pham' ),
+		array( 'Top 10 mẫu gạch lát nền nhập khẩu Italia đẳng cấp', 'room-marble-cream.jpg', 'danh-gia-san-pham' ),
+		array( 'Cách ốp gạch phòng ngủ đẹp, chuẩn kỹ thuật, chống ẩm bền', 'room-wood-oak.jpg', 'danh-gia-san-pham' ),
+		array( 'Video: Tham quan showroom gạch và thiết bị vệ sinh', 'showroom.jpg', 'video' ),
+	);
+	$body = '<p>Bài viết mẫu thuộc chuyên mục Cẩm nang nhà đẹp. Nội dung giúp bạn có thêm thông tin trước khi lựa chọn vật liệu cho ngôi nhà.</p><h2>Những điểm chính</h2><p>Tóm tắt nhanh các ý quan trọng của bài viết.</p><h2>1. Tổng quan và lý do được ưa chuộng</h2><p>Phân tích ưu điểm, xu hướng sử dụng hiện nay.</p><h3>1.1 Ưu điểm nổi bật</h3><p>Bền, đẹp, dễ vệ sinh và phù hợp nhiều không gian.</p><h3>1.2 Hạn chế cần lưu ý</h3><p>Cần thi công đúng kỹ thuật để đạt hiệu quả tốt nhất.</p><h2>2. Gợi ý chọn theo không gian</h2><p>Phòng khách, phòng ngủ, nhà tắm và nhà bếp có tiêu chí lựa chọn khác nhau.</p><h2>3. Bảng giá tham khảo</h2><p>Giá thay đổi theo thương hiệu, kích thước và bề mặt sản phẩm.</p><h2>4. Kinh nghiệm chọn nhanh</h2><p>Ưu tiên sản phẩm chính hãng, có bảo hành rõ ràng và đơn vị thi công uy tín.</p>';
+	$n = 0;
+	foreach ( $posts as $i => $p ) {
+		if ( get_posts( array( 'post_type' => 'post', 'title' => $p[0], 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ) ) ) {
+			continue;
+		}
+		$pid = wp_insert_post( array(
+			'post_type' => 'post', 'post_status' => 'publish', 'post_title' => $p[0],
+			'post_excerpt' => 'Tổng hợp kinh nghiệm thực tế giúp bạn lựa chọn đúng, tiết kiệm chi phí và bền đẹp theo thời gian.',
+			'post_content' => $body, 'post_category' => array( $cats[ $p[2] ] ),
+			'post_date' => gmdate( 'Y-m-d H:i:s', time() - ( 30 + $i ) * DAY_IN_SECONDS ),
+		) );
+		set_post_thumbnail( $pid, fhb_demo_img( $p[1] ) );
+		$n++;
+	}
+	// Bài cũ: thêm mục lục.
+	foreach ( get_posts( array( 'numberposts' => 50, 'category' => $cats['lan-dau-lam-nha'] ) ) as $old ) {
+		if ( false === strpos( $old->post_content, 'Những điểm chính' ) ) {
+			wp_update_post( array( 'ID' => $old->ID, 'post_content' => $body ) );
+		}
+	}
+	$log[] = $n . ' bài viết mới';
+	return implode( ', ', $log );
+}
+
 
 function fhb_demo_home() {
 	$home = fhb_home_id();

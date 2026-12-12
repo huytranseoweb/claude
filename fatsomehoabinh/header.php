@@ -48,15 +48,7 @@
 		<?php endif; ?>
 	</div>
 	<nav class="container header-nav" aria-label="Menu chính">
-		<?php
-		wp_nav_menu( array(
-			'theme_location' => 'primary',
-			'container'      => false,
-			'menu_class'     => 'menu menu-primary',
-			'fallback_cb'    => false,
-			'depth'          => 3,
-		) );
-		?>
+		<?php fhb_render_primary_menu(); ?>
 		<div class="header-nav__right">
 			<?php
 			wp_nav_menu( array(
@@ -71,6 +63,7 @@
 		</div>
 	</nav>
 </header>
+<div class="mega-backdrop" data-mega-close></div>
 
 <div class="mnav" id="mnav" aria-hidden="true">
 	<div class="mnav__bg" data-close-nav></div>
@@ -84,5 +77,6 @@
 	</div>
 </div>
 
+<?php if ( fhb_is_blog() ) { fhb_blog_nav(); } ?>
 <?php fhb_breadcrumb(); ?>
 <main id="main" class="site-main">
