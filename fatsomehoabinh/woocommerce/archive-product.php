@@ -67,72 +67,7 @@ $cat_title  = $is_cat && function_exists( 'get_field' ) ? get_field( 'cat_banner
 	<?php endif; ?>
 
 	<div class="shop-layout">
-		<aside class="shop-filter" id="shop-filter">
-			<div class="shop-filter__head"><b>Bộ lọc</b><button type="button" data-close-filter aria-label="Đóng"><?php echo fhb_icon( 'close' ); ?></button></div>
-			<?php
-			$base = $is_cat ? get_term_link( $current ) : get_permalink( wc_get_page_id( 'shop' ) );
-			$keep = array();
-			foreach ( array( 'orderby', 'thuong-hieu', 'min_price', 'max_price', 'showroom' ) as $k ) {
-				if ( isset( $_GET[ $k ] ) ) { $keep[ $k ] = sanitize_text_field( wp_unslash( $_GET[ $k ] ) ); } // phpcs:ignore
-			}
-			?>
-			<label class="chk"><input type="checkbox" onchange="location.href=this.checked?'<?php echo esc_js( add_query_arg( 'showroom', 1, add_query_arg( $keep, $base ) ) ); ?>':'<?php echo esc_js( remove_query_arg( 'showroom', add_query_arg( $keep, $base ) ) ); ?>'" <?php checked( ! empty( $keep['showroom'] ) ); ?>> Có mẫu ở showroom</label>
-
-			<details class="f-group" open>
-				<summary>Giá</summary>
-				<form class="price-form" method="get" action="<?php echo esc_url( $base ); ?>">
-					<?php foreach ( $keep as $k => $v ) { if ( ! in_array( $k, array( 'min_price', 'max_price' ), true ) ) { echo '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">'; } } ?>
-					<input type="number" name="min_price" min="0" step="10000" placeholder="Từ" value="<?php echo esc_attr( isset( $keep['min_price'] ) ? $keep['min_price'] : '' ); ?>">
-					<input type="number" name="max_price" min="0" step="10000" placeholder="Đến" value="<?php echo esc_attr( isset( $keep['max_price'] ) ? $keep['max_price'] : '' ); ?>">
-					<button class="btn btn-primary btn-sm" type="submit">Áp dụng</button>
-				</form>
-			</details>
-
-			<?php
-			$root = $current ? $current : null;
-			if ( $root && $root->parent ) {
-				$root = get_term( $root->parent, 'product_cat' );
-			}
-			$fcats = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $root ? $root->term_id : 0, 'hide_empty' => false, 'exclude' => array( (int) get_option( 'default_product_cat' ) ) ) );
-			if ( $fcats && ! is_wp_error( $fcats ) ) :
-				?>
-				<details class="f-group" open>
-					<summary>Chuyên mục</summary>
-					<ul class="f-radio">
-						<?php if ( $root ) : ?><li><a class="<?php echo $current && $current->term_id === $root->term_id ? 'is-active' : ''; ?>" href="<?php echo esc_url( get_term_link( $root ) ); ?>">Tất cả</a></li><?php endif; ?>
-						<?php foreach ( $fcats as $c ) : ?>
-							<li><a class="<?php echo $current && $current->term_id === $c->term_id ? 'is-active' : ''; ?>" href="<?php echo esc_url( get_term_link( $c ) ); ?>"><?php echo esc_html( $c->name ); ?></a></li>
-						<?php endforeach; ?>
-					</ul>
-				</details>
-			<?php endif; ?>
-
-			<?php
-			if ( taxonomy_exists( 'product_brand' ) ) :
-				$bargs = array( 'taxonomy' => 'product_brand', 'hide_empty' => true );
-				if ( $is_cat ) {
-					$ids = get_posts( array( 'post_type' => 'product', 'numberposts' => 300, 'fields' => 'ids', 'tax_query' => array( array( 'taxonomy' => 'product_cat', 'terms' => $current->term_id ) ) ) );
-					$brands = $ids ? wp_get_object_terms( $ids, 'product_brand' ) : array();
-				} else {
-					$brands = get_terms( $bargs );
-				}
-				if ( $brands && ! is_wp_error( $brands ) ) :
-					$sel = isset( $keep['thuong-hieu'] ) ? explode( ',', $keep['thuong-hieu'] ) : array();
-					?>
-					<details class="f-group" open>
-						<summary>Thương hiệu</summary>
-						<div class="f-brands">
-							<?php foreach ( $brands as $b ) :
-								$on  = in_array( $b->slug, $sel, true );
-								$url = $on ? remove_query_arg( 'thuong-hieu', add_query_arg( $keep, $base ) ) : add_query_arg( 'thuong-hieu', $b->slug, add_query_arg( $keep, $base ) );
-								$bl  = fhb_term_image( $b, 'medium' );
-								?>
-								<a class="<?php echo $on ? 'is-active' : ''; ?>" href="<?php echo esc_url( $url ); ?>"><?php echo $bl ? '<img src="' . esc_url( $bl ) . '" alt="' . esc_attr( $b->name ) . '">' : esc_html( $b->name ); ?></a>
-							<?php endforeach; ?>
-						</div>
-					</details>
-				<?php endif; endif; ?>
-		</aside>
+		<?php get_template_part( 'template-parts/shop-filter' ); ?>
 
 		<div class="shop-main">
 			<div class="shop-bar">

@@ -13,6 +13,7 @@ const FHB_DEMO_STEPS = array(
 	'forms'    => 'Biểu mẫu Contact Form 7',
 	'content'  => 'Trang & bài viết',
 	'v2'       => 'Mega menu: thương hiệu, nhóm gạch, trang Thương hiệu/Lắp đặt, Cẩm nang',
+	'attrs'    => 'Thuộc tính sản phẩm cho bộ lọc',
 	'menus'    => 'Menu',
 	'home'     => 'Nội dung trang chủ (ACF)',
 );
@@ -675,6 +676,123 @@ function fhb_demo_v2() {
 	return implode( ', ', $log );
 }
 
+
+function fhb_demo_attr_tax( $slug, $label ) {
+	$tax = wc_attribute_taxonomy_name( $slug );
+	if ( ! wc_attribute_taxonomy_id_by_name( $slug ) ) {
+		wc_create_attribute( array( 'name' => $label, 'slug' => $slug, 'type' => 'select', 'order_by' => 'menu_order', 'has_archives' => false ) );
+	}
+	if ( ! taxonomy_exists( $tax ) ) {
+		register_taxonomy( $tax, array( 'product' ), array( 'hierarchical' => false, 'show_ui' => false, 'query_var' => true, 'rewrite' => false ) );
+	}
+	return $tax;
+}
+
+function fhb_demo_attrs() {
+	if ( ! function_exists( 'wc_create_attribute' ) ) {
+		return 'Chưa kích hoạt WooCommerce';
+	}
+	$labels = array(
+		'kieu-thoat'  => 'Kiểu thoát',
+		'he-thong-xa' => 'Hệ thống xả',
+		'kieu-xa'     => 'Kiểu xả',
+		'loai-nap'    => 'Loại nắp',
+		'kieu-dang'   => 'Kiểu dáng',
+		'kieu-lap'    => 'Kiểu lắp đặt',
+		'be-mat'      => 'Bề mặt',
+		'chat-lieu'   => 'Chất liệu',
+		'mau-sac'     => 'Màu sắc',
+		'ung-dung'    => 'Ứng dụng',
+	);
+	$tax = array();
+	foreach ( $labels as $slug => $label ) {
+		$tax[ $slug ] = fhb_demo_attr_tax( $slug, $label );
+	}
+	delete_transient( 'wc_attribute_taxonomies' );
+
+	$pick = function ( $arr, $i ) {
+		return $arr[ $i % count( $arr ) ];
+	};
+	$n = 0;
+	foreach ( fhb_demo_product_list() as $i => $p ) {
+		$id = wc_get_product_id_by_sku( $p[1] );
+		if ( ! $id ) {
+			continue;
+		}
+		$name = $p[0];
+		$sku  = $p[1];
+		$a    = array();
+		if ( 0 === strpos( $sku, 'HB-BC' ) ) {
+			$a['kieu-thoat']  = array( $pick( array( 'Thoát sàn', 'Thoát sàn', 'Thoát ngang' ), $i ) );
+			$a['he-thong-xa'] = array( $pick( array( 'Xả xoáy', 'Xả mưa/thẳng', 'Xả hút' ), $i ) );
+			$a['kieu-xa']     = array( $pick( array( 'Xả nhấn', 'Xả gạt', 'Xả cảm biến' ), $i ) );
+			$a['loai-nap']    = array( false !== mb_stripos( $name, 'điện tử' ) ? 'Nắp điện tử' : ( false !== mb_stripos( $name, 'rửa cơ' ) ? 'Nắp rửa cơ' : 'Nắp đóng êm' ) );
+			$a['kieu-dang']   = array( $pick( array( 'Thân dài', 'Tròn / Trứng', 'Vuông', 'Chữ D' ), $i ) );
+			$a['chat-lieu']   = array( 'Men sứ' );
+			$a['mau-sac']     = array( 'Trắng' );
+		} elseif ( 0 === strpos( $sku, 'HB-ST' ) || 0 === strpos( $sku, 'HB-VL' ) ) {
+			$a['chat-lieu'] = array( $pick( array( 'Đồng mạ Chrome', 'Inox 304', 'Đồng thau' ), $i ) );
+			$a['mau-sac']   = array( false !== mb_stripos( $name, '1405' ) ? 'Đen' : $pick( array( 'Chrome', 'Chrome', 'Vàng' ), $i ) );
+			$a['kieu-lap']  = array( $pick( array( 'Gắn tường', 'Đặt bàn' ), $i ) );
+		} elseif ( 0 === strpos( $sku, 'HB-LV' ) ) {
+			$a['kieu-lap']  = array( false !== mb_stripos( $name, 'âm bàn' ) ? 'Âm bàn' : ( false !== mb_stripos( $name, 'treo' ) ? 'Treo tường' : 'Đặt bàn' ) );
+			$a['kieu-dang'] = array( $pick( array( 'Tròn / Trứng', 'Vuông' ), $i ) );
+			$a['chat-lieu'] = array( 'Men sứ' );
+			$a['mau-sac']   = array( 'Trắng' );
+		} elseif ( 0 === strpos( $sku, 'HB-BT' ) ) {
+			$a['kieu-lap']  = array( false !== mb_stripos( $name, 'độc lập' ) ? 'Đặt sàn độc lập' : 'Xây âm' );
+			$a['chat-lieu'] = array( 'Acrylic' );
+			$a['mau-sac']   = array( 'Trắng' );
+		} elseif ( 0 === strpos( $sku, 'HB-G' ) ) {
+			$a['be-mat']    = array( false !== mb_stripos( $name, 'bóng' ) ? 'Bóng' : ( false !== mb_stripos( $name, 'chống trơn' ) ? 'Nhám' : 'Mờ' ) );
+			$a['chat-lieu'] = array( $pick( array( 'Porcelain', 'Granite', 'Ceramic' ), $i ) );
+			$color          = 'Kem';
+			foreach ( array( 'Ivory' => 'Trắng', 'White' => 'Trắng', 'xám' => 'Xám', 'Grey' => 'Xám', 'Cement' => 'Xám', 'gỗ' => 'Nâu gỗ', 'bông' => 'Họa tiết', 'Terrazzo' => 'Trắng' ) as $k => $c ) {
+				if ( false !== mb_stripos( $name, $k ) ) {
+					$color = $c;
+					break;
+				}
+			}
+			$a['mau-sac']  = array( $color );
+			$a['ung-dung'] = array_slice( array( 'Phòng khách', 'Phòng ngủ', 'Nhà tắm', 'Nhà bếp', 'Ngoài trời' ), $i % 3, 2 );
+		} elseif ( 0 === strpos( $sku, 'HB-B' ) ) {
+			$a['chat-lieu'] = array( false !== mb_stripos( $name, 'Inox' ) ? 'Inox 304' : 'Kính cường lực' );
+			$a['mau-sac']   = array( false !== mb_stripos( $name, 'Inox' ) ? 'Bạc' : 'Đen' );
+			$a['kieu-lap']  = array( $pick( array( 'Âm tủ', 'Âm bàn', 'Gắn tường' ), $i ) );
+		} else {
+			$a['chat-lieu'] = array( $pick( array( 'Nhựa', 'Đồng mạ Chrome', 'Men sứ' ), $i ) );
+			$a['mau-sac']   = array( $pick( array( 'Trắng', 'Chrome' ), $i ) );
+		}
+
+		$product = wc_get_product( $id );
+		$attrs   = array();
+		$pos     = 0;
+		foreach ( $a as $slug => $values ) {
+			$ids = array();
+			foreach ( $values as $v ) {
+				$t = term_exists( $v, $tax[ $slug ] );
+				if ( ! $t ) {
+					$t = wp_insert_term( $v, $tax[ $slug ] );
+				}
+				if ( ! is_wp_error( $t ) ) {
+					$ids[] = (int) ( is_array( $t ) ? $t['term_id'] : $t );
+				}
+			}
+			$at = new WC_Product_Attribute();
+			$at->set_id( wc_attribute_taxonomy_id_by_name( $slug ) );
+			$at->set_name( $tax[ $slug ] );
+			$at->set_options( $ids );
+			$at->set_position( $pos++ );
+			$at->set_visible( true );
+			$at->set_variation( false );
+			$attrs[] = $at;
+		}
+		$product->set_attributes( $attrs );
+		$product->save();
+		$n++;
+	}
+	return $n . ' sản phẩm đã gán thuộc tính';
+}
 
 function fhb_demo_home() {
 	$home = fhb_home_id();

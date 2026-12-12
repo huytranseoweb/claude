@@ -141,6 +141,14 @@ function fhb_single_specs() {
 	if ( $size ) {
 		$rows[] = array( 'Kích thước', $size );
 	}
+	foreach ( $product->get_attributes() as $attr ) {
+		if ( $attr->get_visible() ) {
+			$vals = $attr->is_taxonomy() ? wc_get_product_terms( $product->get_id(), $attr->get_name(), array( 'fields' => 'names' ) ) : $attr->get_options();
+			if ( $vals ) {
+				$rows[] = array( wc_attribute_label( $attr->get_name() ), implode( ', ', $vals ) );
+			}
+		}
+	}
 	foreach ( preg_split( '/\r\n|\r|\n/', (string) $raw ) as $line ) {
 		if ( strpos( $line, '|' ) !== false ) {
 			$rows[] = array_map( 'trim', explode( '|', $line, 2 ) );

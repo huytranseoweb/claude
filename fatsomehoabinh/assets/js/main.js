@@ -175,4 +175,46 @@
 	/* ---------- Mục lục & menu cẩm nang ---------- */
 	$$('[data-toc-toggle]').forEach(function (b) { b.addEventListener('click', function () { b.parentNode.classList.toggle('is-closed'); }); });
 	$$('[data-blog-toggle]').forEach(function (b) { b.addEventListener('click', function () { b.parentNode.classList.toggle('is-open'); }); });
+
+	/* ---------- Bộ lọc: thanh kéo giá ---------- */
+	$$('[data-price-filter]').forEach(function (form) {
+		var lo = form.querySelector('[data-range=min]'), hi = form.querySelector('[data-range=max]');
+		var tlo = form.querySelector('[data-price-text=min]'), thi = form.querySelector('[data-price-text=max]');
+		var vlo = form.querySelector('[data-price-val=min]'), vhi = form.querySelector('[data-price-val=max]');
+		var fill = form.querySelector('[data-range-fill]');
+		var min = +form.dataset.min, max = +form.dataset.max;
+		function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
+		function num(s) { return +String(s).replace(/\D/g, '') || 0; }
+		function paint() {
+			var a = +lo.value, b = +hi.value;
+			if (a > b) { var t = a; a = b; b = t; }
+			tlo.value = fmt(a); thi.value = fmt(b);
+			fill.style.left = ((a - min) / (max - min) * 100) + '%';
+			fill.style.right = (100 - (b - min) / (max - min) * 100) + '%';
+		}
+		function submit() {
+			var a = Math.floor(Math.min(+lo.value, +hi.value) / 1000) * 1000, b = Math.ceil(Math.max(+lo.value, +hi.value) / 1000) * 1000;
+			vlo.value = a > min ? a : ''; vhi.value = b < max ? b : '';
+			vlo.disabled = !vlo.value; vhi.disabled = !vhi.value;
+			form.submit();
+		}
+		[lo, hi].forEach(function (r) { r.addEventListener('input', paint); r.addEventListener('change', submit); });
+		[[tlo, lo], [thi, hi]].forEach(function (p) {
+			p[0].addEventListener('focus', function () { p[0].value = num(p[0].value); });
+			p[0].addEventListener('blur', function () { p[1].value = Math.max(min, Math.min(max, num(p[0].value))); paint(); });
+			p[0].addEventListener('keydown', function (e) {
+				if (e.key === 'Enter') { e.preventDefault(); p[1].value = Math.max(min, Math.min(max, num(p[0].value))); submit(); }
+			});
+		});
+		paint();
+	});
+
+	/* ---------- Bộ lọc: xem thêm ---------- */
+	$$('[data-more]').forEach(function (b) {
+		var html = b.innerHTML;
+		b.addEventListener('click', function () {
+			var w = b.previousElementSibling, open = w.classList.toggle('is-expanded');
+			b.innerHTML = open ? b.dataset.moreText : html;
+		});
+	});
 })();
