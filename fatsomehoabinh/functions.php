@@ -14,6 +14,8 @@ require FHB_DIR . '/inc/woocommerce.php';
 require FHB_DIR . '/inc/demo-import.php';
 require FHB_DIR . '/inc/menu.php';
 require FHB_DIR . '/inc/filters.php';
+require FHB_DIR . '/inc/single.php';
+require FHB_DIR . '/inc/pages.php';
 require FHB_DIR . '/inc/blog.php';
 
 add_action( 'after_setup_theme', function () {

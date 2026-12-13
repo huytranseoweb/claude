@@ -108,6 +108,9 @@ add_action( 'acf/init', function () {
 		fhb_imgf( 'showroom_image', 'Ảnh showroom (700x450)' ),
 		fhb_f( 'showroom_title', 'Tiêu đề', 'textarea', array( 'rows' => 2 ) ),
 		fhb_f( 'strip_text', 'Dải chữ bên dưới', 'text', $half ),
+		fhb_f( 'tour_url', 'Link tham quan 360° (iframe: Matterport, Kuula, Google Street View…)', 'url', $half ),
+		fhb_imgf( 'tour_image', 'Ảnh bìa khối tham quan 360° (1920x600)', $half ),
+		fhb_f( 'tour_title', 'Chữ trên nút tham quan', 'text', $half + array( 'placeholder' => 'Bắt đầu trải nghiệm không gian' ) ),
 		fhb_f( 'strip_link', 'Link dải chữ', 'url', $half ),
 
 		fhb_tab( 'Cẩm nang' ),
@@ -144,6 +147,7 @@ add_action( 'acf/init', function () {
 			fhb_f( 'product_size', 'Kích thước (gạch)', 'text', array( 'wrapper' => array( 'width' => 25 ), 'placeholder' => '60 x 60 cm' ) ),
 			fhb_f( 'product_badge', 'Nhãn nổi bật', 'select', array( 'wrapper' => array( 'width' => 25 ), 'choices' => array( '' => 'Không', 'hot' => 'Sản phẩm HOT', 'soc' => 'Giảm SỐC', 'new' => 'Mới về' ), 'allow_null' => 1 ) ),
 			fhb_f( 'product_showroom', 'Có mẫu ở showroom', 'true_false', array( 'wrapper' => array( 'width' => 25 ), 'ui' => 1 ) ),
+			fhb_f( 'product_pcs', 'Số viên / thùng (gạch bán theo thùng – để quy đổi thùng ⇄ viên)', 'number', array( 'wrapper' => array( 'width' => 50 ), 'min' => 0 ) ),
 			fhb_f( 'product_specs', 'Thông số kỹ thuật (mỗi dòng: Tên|Giá trị)', 'textarea', array( 'rows' => 8 ) ),
 		),
 		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'product' ) ) ),
@@ -157,6 +161,7 @@ add_action( 'acf/init', function () {
 		'fields'   => array(
 			fhb_imgf( 'cat_banner', 'Banner đầu trang danh mục (1200x150)' ),
 			fhb_f( 'cat_banner_title', 'Tiêu đề khối ưu đãi', 'text', array( 'placeholder' => 'ƯU ĐÃI SỐC' ) ),
+			fhb_f( 'cat_hero', 'Khối ưu đãi đầu trang', 'select', array( 'choices' => array( '' => 'Tự động (ẩn với nhánh Gạch)', 'show' => 'Luôn hiện', 'hide' => 'Ẩn' ), 'allow_null' => 0 ) ),
 		),
 		'location' => array( array( array( 'param' => 'taxonomy', 'operator' => '==', 'value' => 'product_cat' ) ) ),
 	) );
@@ -209,6 +214,52 @@ add_action( 'acf/init', function () {
 			fhb_f( 'install_faq', 'Câu hỏi (mỗi dòng: Câu hỏi|Trả lời)', 'textarea', array( 'rows' => 8 ) ),
 		),
 		'location' => array( array( array( 'param' => 'page_template', 'operator' => '==', 'value' => 'page-templates/lap-dat.php' ) ) ),
+		'position' => 'normal',
+	) );
+
+	/* ================= TRANG GIỚI THIỆU ================= */
+	acf_add_local_field_group( array(
+		'key'      => 'group_fhb_about',
+		'title'    => 'Nội dung trang giới thiệu',
+		'fields'   => array(
+			fhb_tab( 'Mở đầu' ),
+			fhb_imgf( 'about_hero_image', 'Ảnh nền (1920x700)' ),
+			fhb_f( 'about_hero_title', 'Tiêu đề', 'text' ),
+			fhb_f( 'about_intro', 'Đoạn giới thiệu', 'textarea', array( 'rows' => 6 ) ),
+			fhb_tab( 'Giai đoạn hình thành' ),
+			fhb_imgf( 'about_timeline_image', 'Ảnh nền' ),
+			fhb_f( 'about_timeline_title', 'Tiêu đề', 'text' ),
+			fhb_f( 'about_timeline_desc', 'Mô tả', 'textarea', array( 'rows' => 2 ) ),
+			fhb_f( 'about_timeline', 'Mốc thời gian (mỗi dòng: Năm 1990|Nội dung)', 'textarea', array( 'rows' => 4 ) ),
+			fhb_tab( 'Tầm nhìn – Sứ mệnh' ),
+			fhb_imgf( 'about_vision_image', 'Ảnh nền Tầm nhìn', array( 'wrapper' => array( 'width' => 50 ) ) ),
+			fhb_imgf( 'about_mission_image', 'Ảnh nền Sứ mệnh', array( 'wrapper' => array( 'width' => 50 ) ) ),
+			fhb_f( 'about_vision', 'Tầm nhìn', 'textarea', array( 'rows' => 3, 'wrapper' => array( 'width' => 50 ) ) ),
+			fhb_f( 'about_mission', 'Sứ mệnh', 'textarea', array( 'rows' => 3, 'wrapper' => array( 'width' => 50 ) ) ),
+			fhb_tab( 'Triết lí & giá trị' ),
+			fhb_imgf( 'about_philo_image', 'Ảnh đội ngũ' ),
+			fhb_f( 'about_philo', 'Triết lí kinh doanh', 'textarea', array( 'rows' => 3 ) ),
+			fhb_f( 'about_values', 'Giá trị cốt lõi (mỗi dòng: Tên|Mô tả)', 'textarea', array( 'rows' => 5 ) ),
+			fhb_tab( 'Giải thưởng' ),
+			fhb_f( 'about_awards_desc', 'Mô tả khối Giải thưởng (ảnh giải thưởng chèn ở trình soạn thảo bằng khối Thư viện ảnh)', 'textarea', array( 'rows' => 3 ) ),
+		),
+		'location' => array( array( array( 'param' => 'page_template', 'operator' => '==', 'value' => 'page-templates/gioi-thieu.php' ) ) ),
+		'position' => 'normal',
+	) );
+
+	/* ================= TRANG SHOWROOM ================= */
+	acf_add_local_field_group( array(
+		'key'      => 'group_fhb_showroom',
+		'title'    => 'Nội dung trang showroom',
+		'fields'   => array(
+			fhb_imgf( 'sr_hero_image', 'Ảnh nền đầu trang (1920x500)' ),
+			fhb_f( 'sr_hero_title', 'Tiêu đề', 'textarea', array( 'rows' => 2 ) ),
+			fhb_f( 'sr_block_cat', 'Khối sản phẩm (danh mục cha)', 'taxonomy', array( 'taxonomy' => 'product_cat', 'field_type' => 'select', 'return_format' => 'id', 'add_term' => 0, 'load_terms' => 0, 'save_terms' => 0, 'allow_null' => 1, 'wrapper' => array( 'width' => 50 ) ) ),
+			fhb_imgf( 'sr_block_banner', 'Banner dọc khối sản phẩm (300x620)', array( 'wrapper' => array( 'width' => 50 ) ) ),
+			fhb_f( 'sr_map_embed', 'Link nhúng Google Maps (src của iframe)', 'url' ),
+			fhb_imgf( 'sr_map_image', 'Ảnh bản đồ (dùng khi không có link nhúng)' ),
+		),
+		'location' => array( array( array( 'param' => 'page_template', 'operator' => '==', 'value' => 'page-templates/showroom.php' ) ) ),
 		'position' => 'normal',
 	) );
 } );

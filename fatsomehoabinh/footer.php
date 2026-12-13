@@ -53,6 +53,17 @@
 	</div>
 </footer>
 
+<nav class="mbar" aria-label="Thanh công cụ">
+	<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo fhb_icon( 'building', 22 ); ?><span>Trang chủ</span></a>
+	<?php $xk = get_term_by( 'slug', 'gach-xa-kho', 'product_cat' ); ?>
+	<a href="<?php echo esc_url( $xk ? get_term_link( $xk ) : home_url( '/' ) ); ?>" class="mbar__hot"><?php echo fhb_icon( 'fire', 22 ); ?><span>Gạch xả kho</span></a>
+	<a href="#" class="mbar__main" data-modal="modal-showroom"><span class="mbar__circle"><?php echo fhb_icon( 'building', 22 ); ?></span><span>Ghé showroom</span></a>
+	<a href="<?php echo esc_attr( fhb_tel( fhb_opt( 'hotline', '' ) ) ); ?>" class="mbar__call"><?php echo fhb_icon( 'phone', 22 ); ?><span>Gọi ngay</span></a>
+	<?php if ( fhb_opt( 'zalo' ) ) : ?><a href="<?php echo esc_url( preg_match( '/^https?:/', fhb_opt( 'zalo' ) ) ? fhb_opt( 'zalo' ) : 'https://zalo.me/' . preg_replace( '/\D/', '', fhb_opt( 'zalo' ) ) ); ?>" target="_blank" rel="noopener" class="mbar__zalo"><span class="zalo-txt">Zalo</span><span>Chat Zalo</span></a><?php endif; ?>
+</nav>
+
+<div class="lightbox" data-lightbox-box hidden><button type="button" class="lightbox__x" data-lightbox-close aria-label="Đóng">×</button><button type="button" class="lightbox__nav prev" data-lightbox-prev aria-label="Ảnh trước">‹</button><img alt=""><button type="button" class="lightbox__nav next" data-lightbox-next aria-label="Ảnh sau">›</button></div>
+
 <div class="float-cta">
 	<a href="#" class="float-cta__showroom" data-modal="modal-showroom"><?php echo fhb_icon( 'building', 22 ); ?><span>Đăng ký<br>ghé showroom</span></a>
 	<?php if ( $zalo ) : ?><a class="float-cta__zalo" href="<?php echo esc_url( $soc['zalo'] ); ?>" target="_blank" rel="noopener" aria-label="Chat Zalo">Zalo</a><?php endif; ?>

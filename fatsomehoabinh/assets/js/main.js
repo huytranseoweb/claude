@@ -217,4 +217,190 @@
 			b.innerHTML = open ? b.dataset.moreText : html;
 		});
 	});
+
+	/* ================= v1.3 ================= */
+	var AJAX = (window.FHB && FHB.ajax) || '/wp-admin/admin-ajax.php';
+	function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || '[]'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return []; } }
+	function loadCards(ids, mode, cb) {
+		if (!ids.length) { cb(''); return; }
+		fetch(AJAX + '?action=fhb_cards&mode=' + (mode || '') + '&ids=' + ids.join(','), { credentials: 'same-origin' })
+			.then(function (r) { return r.json(); }).then(function (j) { cb(j && j.success ? j.data : ''); }).catch(function () { cb(''); });
+	}
+
+	/* ---------- Yêu thích ---------- */
+	function wishPaint() {
+		var w = store('fhb_wish');
+		$$('[data-wish]').forEach(function (b) { b.classList.toggle('is-on', w.indexOf(+b.dataset.wish) > -1); });
+		$$('[data-wish-count]').forEach(function (c) { c.textContent = w.length; c.hidden = !w.length; });
+	}
+	document.addEventListener('click', function (e) {
+		var b = e.target.closest('[data-wish]');
+		if (!b) return;
+		e.preventDefault();
+		var id = +b.dataset.wish, w = store('fhb_wish'), i = w.indexOf(id);
+		if (i > -1) w.splice(i, 1); else w.unshift(id);
+		store('fhb_wish', w.slice(0, 60));
+		wishPaint();
+		var grid = document.querySelector('[data-wishlist-grid]');
+		if (grid && i > -1) { var card = b.closest('.p-card'); if (card) card.remove(); if (!w.length) document.querySelector('[data-wishlist-empty]').hidden = false; }
+	});
+	wishPaint();
+	var wg = document.querySelector('[data-wishlist-grid]');
+	if (wg) {
+		var wl = store('fhb_wish');
+		if (!wl.length) document.querySelector('[data-wishlist-empty]').hidden = false;
+		loadCards(wl, '', function (h) { wg.innerHTML = h; wishPaint(); if (!h) document.querySelector('[data-wishlist-empty]').hidden = false; });
+	}
+
+	/* ---------- Sản phẩm đã xem ---------- */
+	var prodEl = document.querySelector('[data-product-id]');
+	if (prodEl) {
+		var sid = +prodEl.dataset.productId, seen = store('fhb_seen').filter(function (x) { return x !== sid; });
+		seen.unshift(sid); store('fhb_seen', seen.slice(0, 20));
+	}
+	$$('[data-seen-box]').forEach(function (box) {
+		var ex = +box.dataset.exclude, ids = store('fhb_seen').filter(function (x) { return x !== ex; }).slice(0, 12);
+		if (!ids.length) return;
+		loadCards(ids, 'mini', function (h) {
+			if (!h) return;
+			box.querySelector('[data-seen-list]').innerHTML = h; box.hidden = false; wishPaint();
+			var s = box.querySelector('[data-slider]'); if (s) { delete s.dataset.ready; }
+		});
+		var c = box.querySelector('[data-seen-clear]');
+		if (c) c.addEventListener('click', function () { store('fhb_seen', []); box.hidden = true; });
+	});
+
+	/* ---------- Bấm thay nút khác (thanh mua dính) ---------- */
+	$$('[data-proxy-click]').forEach(function (b) {
+		b.addEventListener('click', function () { var t = document.querySelector('form.cart ' + b.dataset.proxyClick); if (t) t.click(); });
+	});
+
+	/* ---------- Gạch: quy đổi thùng ⇄ viên + tổng tiền ---------- */
+	var cform = document.querySelector('form.cart');
+	var tot = document.querySelector('[data-sp-total]');
+	if (cform && tot) {
+		var box = tot.parentNode, unit = +box.dataset.unitPrice, pcs = +box.dataset.pcs || 0;
+		var qty = cform.querySelector('input.qty'), pin = cform.querySelector('[data-pcs-input]'), nb = document.querySelector('[data-pcs-boxes]');
+		var money = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; };
+		var sync = function (from) {
+			var q = Math.max(1, parseInt(qty.value, 10) || 1);
+			if (from === 'pcs' && pin && pcs) { q = Math.max(1, Math.ceil((parseInt(pin.value, 10) || 1) / pcs)); qty.value = q; }
+			if (pin && pcs && from !== 'pcs') pin.value = q * pcs;
+			if (nb) nb.textContent = q;
+			tot.textContent = money(q * unit);
+		};
+		if (qty) { qty.addEventListener('input', function () { sync('qty'); }); qty.addEventListener('change', function () { sync('qty'); }); }
+		if (pin) pin.addEventListener('change', function () { sync('pcs'); pin.value = (parseInt(qty.value, 10) || 1) * pcs; });
+		sync('qty');
+	}
+
+	/* ---------- Combo mua kèm ---------- */
+	$$('[data-combo]').forEach(function (cb) {
+		var tEl = cb.querySelector('[data-combo-total]'), cEl = cb.querySelector('[data-combo-count]'), base = +tEl.dataset.mainPrice;
+		var money = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; };
+		var paint = function () {
+			var t = base, n = 1;
+			$$('[data-combo-id]', cb).forEach(function (i) { if (i.checked) { t += +i.dataset.price; n++; } });
+			tEl.textContent = money(t); cEl.textContent = n;
+		};
+		$$('[data-combo-id]', cb).forEach(function (i) { i.addEventListener('change', paint); });
+		cb.querySelector('[data-combo-buy]').addEventListener('click', function () {
+			var btn = this, ids = [+cb.dataset.main];
+			$$('[data-combo-id]', cb).forEach(function (i) { if (i.checked) ids.push(+i.dataset.comboId); });
+			btn.disabled = true; btn.textContent = 'Đang thêm…';
+			var add = function (k) {
+				if (k >= ids.length) { location.href = (window.wc_add_to_cart_params && wc_add_to_cart_params.cart_url) || '/gio-hang/'; return; }
+				var fd = new FormData(); fd.append('product_id', ids[k]); fd.append('quantity', 1);
+				fetch('/?wc-ajax=add_to_cart', { method: 'POST', body: fd, credentials: 'same-origin' }).then(function () { add(k + 1); }).catch(function () { add(k + 1); });
+			};
+			add(0);
+		});
+	});
+
+	/* ---------- Lightbox ảnh sản phẩm ---------- */
+	var lb = document.querySelector('[data-lightbox-box]');
+	if (lb) {
+		var imgs = [], idx = 0, im = lb.querySelector('img');
+		var show = function (i) { idx = (i + imgs.length) % imgs.length; im.src = imgs[idx]; };
+		document.addEventListener('click', function (e) {
+			var a = e.target.closest('[data-lightbox]');
+			if (!a) return;
+			e.preventDefault();
+			var g = a.closest('[data-lightbox-group]');
+			imgs = $$('[data-lightbox]', g || document).map(function (x) { return x.href; });
+			show(imgs.indexOf(a.href)); lb.hidden = false; document.body.style.overflow = 'hidden';
+		});
+		var close = function () { lb.hidden = true; document.body.style.overflow = ''; };
+		lb.querySelector('[data-lightbox-close]').addEventListener('click', close);
+		lb.querySelector('[data-lightbox-prev]').addEventListener('click', function () { show(idx - 1); });
+		lb.querySelector('[data-lightbox-next]').addEventListener('click', function () { show(idx + 1); });
+		lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+		document.addEventListener('keydown', function (e) {
+			if (lb.hidden) return;
+			if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') show(idx - 1); if (e.key === 'ArrowRight') show(idx + 1);
+		});
+	}
+	$$('[data-gallery-more]').forEach(function (b) { b.addEventListener('click', function () { b.previousElementSibling.classList.add('is-expanded'); b.remove(); }); });
+
+	/* ---------- Thông số: xem tất cả ---------- */
+	$$('[data-specs-toggle]').forEach(function (b) {
+		b.addEventListener('click', function () { var s = b.closest('[data-specs]'); s.classList.toggle('is-collapsed'); b.firstChild.textContent = s.classList.contains('is-collapsed') ? 'Xem tất cả ' : 'Thu gọn '; });
+	});
+
+	/* ---------- Sao chép mã ---------- */
+	$$('[data-copy]').forEach(function (b) {
+		b.addEventListener('click', function () {
+			if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy);
+			b.classList.add('is-done'); setTimeout(function () { b.classList.remove('is-done'); }, 1200);
+		});
+	});
+
+	/* ---------- Tham quan 360° ---------- */
+	$$('[data-tour-play]').forEach(function (b) {
+		b.addEventListener('click', function () {
+			var s = b.closest('[data-tour]'), u = s.dataset.tour;
+			if (!u) return;
+			s.innerHTML = '<iframe src="' + u + '" allow="fullscreen; xr-spatial-tracking; gyroscope; accelerometer" allowfullscreen title="Tham quan showroom 360°"></iframe>';
+			s.classList.add('is-playing');
+		});
+	});
+
+	/* ---------- Mở bộ lọc tới đúng nhóm (mobile) ---------- */
+	$$('[data-open-filter]').forEach(function (b) {
+		b.addEventListener('click', function () {
+			var name = b.dataset.openFilter, f = document.getElementById('shop-filter');
+			if (!f) return;
+			f.classList.add('is-open');
+			if (name) {
+				var g = $$('.f-group summary', f).filter(function (s) { return s.textContent.trim().indexOf(name) === 0; })[0];
+				if (g) { g.parentNode.open = true; setTimeout(function () { g.scrollIntoView({ block: 'start' }); }, 50); }
+			}
+		});
+	});
+
+	/* ---------- Tự tải trang sau khi cuộn tới cuối danh sách ---------- */
+	var inf = document.querySelector('[data-infinite]');
+	if (inf && 'IntersectionObserver' in window) {
+		var status = document.querySelector('[data-infinite-status]'), page = 1, busy = false;
+		var nextLink = function (doc) { var a = (doc || document).querySelector('.woocommerce-pagination a.next'); return a ? a.href : ''; };
+		var next = nextLink();
+		var pag = document.querySelector('.woocommerce-pagination');
+		if (next && pag) {
+			pag.style.display = 'none';
+			var io = new IntersectionObserver(function (en) {
+				if (!en[0].isIntersecting || busy || !next) return;
+				busy = true; status.innerHTML = '<span class="spin"></span> Đang tải thêm…';
+				fetch(next, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
+					var doc = new DOMParser().parseFromString(html, 'text/html'), g = doc.querySelector('[data-infinite]');
+					page++;
+					var sep = document.createElement('div'); sep.className = 'page-sep'; sep.innerHTML = '<span>' + page + '</span>';
+					inf.appendChild(sep);
+					if (g) $$('.p-card', g).forEach(function (c) { inf.appendChild(c); });
+					next = nextLink(doc); status.innerHTML = next ? '' : ''; busy = false; wishPaint();
+					if (window.jQuery) jQuery(document.body).trigger('post-load');
+				}).catch(function () { busy = false; status.innerHTML = ''; pag.style.display = ''; });
+			}, { rootMargin: '600px' });
+			io.observe(status);
+		}
+	}
 })();

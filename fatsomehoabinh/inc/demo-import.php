@@ -14,6 +14,7 @@ const FHB_DEMO_STEPS = array(
 	'content'  => 'Trang & bài viết',
 	'v2'       => 'Mega menu: thương hiệu, nhóm gạch, trang Thương hiệu/Lắp đặt, Cẩm nang',
 	'attrs'    => 'Thuộc tính sản phẩm cho bộ lọc',
+	'v3'       => 'Bổ sung v1.3: Showroom, Yêu thích, Giới thiệu, mua kèm, viên/thùng',
 	'menus'    => 'Menu',
 	'home'     => 'Nội dung trang chủ (ACF)',
 );
@@ -792,6 +793,129 @@ function fhb_demo_attrs() {
 		$n++;
 	}
 	return $n . ' sản phẩm đã gán thuộc tính';
+}
+
+function fhb_demo_v3() {
+	$log = array();
+	$sku = function ( $s ) {
+		return (int) wc_get_product_id_by_sku( $s );
+	};
+
+	// 1) Trang Yêu thích, Showroom, Giới thiệu.
+	$mk = function ( $slug, $title, $tpl, $content = '' ) {
+		$id = fhb_demo_page_id( $slug );
+		if ( ! $id ) {
+			$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $title, 'post_name' => $slug, 'post_content' => $content ) );
+		} elseif ( $content ) {
+			wp_update_post( array( 'ID' => $id, 'post_content' => $content ) );
+		}
+		update_post_meta( $id, '_wp_page_template', $tpl );
+		return $id;
+	};
+	$mk( 'yeu-thich', 'Sản phẩm yêu thích', 'page-templates/yeu-thich.php' );
+	$sr = $mk( 'showroom', 'Showroom Hòa Bình', 'page-templates/showroom.php' );
+	foreach ( array(
+		'sr_hero_image'   => fhb_demo_img( 'showroom.jpg' ),
+		'sr_hero_title'   => "2.000+ mẫu gạch nội địa & nhập khẩu\ncó sẵn tại showroom",
+		'sr_block_cat'    => fhb_demo_tid( 'gach' ),
+		'sr_map_embed'    => 'https://www.google.com/maps?q=H%C3%B2a+B%C3%ACnh&output=embed',
+	) as $k => $v ) {
+		update_field( 'field_fhb_' . $k, $v, $sr );
+	}
+	$awards = '<!-- wp:gallery {"linkTo":"none","columns":2} --><figure class="wp-block-gallery has-nested-images columns-2 is-cropped">';
+	foreach ( array( 'room-marble-white.jpg', 'room-marble-cream.jpg' ) as $f ) {
+		$gid     = fhb_demo_img( $f );
+		$awards .= '<!-- wp:image {"id":' . $gid . ',"sizeSlug":"large"} --><figure class="wp-block-image size-large"><img src="' . esc_url( wp_get_attachment_image_url( $gid, 'large' ) ) . '" alt="" class="wp-image-' . $gid . '"/></figure><!-- /wp:image -->';
+	}
+	$awards .= '</figure><!-- /wp:gallery -->';
+	$ab = $mk( 'gioi-thieu', 'Giới thiệu công ty', 'page-templates/gioi-thieu.php', $awards );
+	foreach ( array(
+		'about_hero_image'     => fhb_demo_img( 'showroom.jpg' ),
+		'about_hero_title'     => 'Về chúng tôi',
+		'about_intro'          => "Hòa Bình Home được thành lập với mong muốn mang đến cho khách hàng những sản phẩm gạch ốp lát và thiết bị vệ sinh chính hãng với giá tốt nhất. Trải qua nhiều năm hình thành và phát triển, chúng tôi không ngừng mở rộng quy mô, nâng cao chất lượng sản phẩm và dịch vụ.\n\nVới không gian trưng bày rộng rãi, chúng tôi cung cấp đa dạng sản phẩm vật liệu xây dựng và thiết bị nội thất từ trung cấp đến cao cấp, đáp ứng mọi nhu cầu về công năng và thẩm mỹ.\n\n(Nội dung mẫu – vui lòng cập nhật thông tin thật của doanh nghiệp.)",
+		'about_timeline_image' => fhb_demo_img( 'room-cement.jpg' ),
+		'about_timeline_title' => 'Giai đoạn hình thành',
+		'about_timeline_desc'  => 'Từ một cửa hàng nhỏ, Hòa Bình Home đã trở thành địa chỉ tin cậy về vật liệu hoàn thiện nhà ở.',
+		'about_timeline'       => "Năm 2005|Khởi đầu từ một cửa hàng nhỏ chuyên kinh doanh gạch men.\nNăm 2015|Mở rộng showroom, phân phối thiết bị vệ sinh và thiết bị bếp chính hãng.\nNăm 2025|Đổi mới mô hình, cung cấp giải pháp hoàn thiện trọn gói cho gia đình và công trình.",
+		'about_vision_image'   => fhb_demo_img( 'room-marble-grey.jpg' ),
+		'about_mission_image'  => fhb_demo_img( 'room-wood-walnut.jpg' ),
+		'about_vision'         => 'Trở thành hệ thống cung cấp vật liệu hoàn thiện nhà ở uy tín hàng đầu khu vực, được khách hàng tin tưởng lựa chọn.',
+		'about_mission'        => 'Mang đến sản phẩm chính hãng với mức giá cạnh tranh, tư vấn tận tâm và dịch vụ trọn gói giúp khách hàng hoàn thiện ngôi nhà mơ ước.',
+		'about_philo_image'    => fhb_demo_img( 'room-terrazzo.jpg' ),
+		'about_philo'          => 'Với phương châm "Đi cùng niềm vui đến mọi nhà", chúng tôi không chỉ mang đến sản phẩm tinh tế mà còn đồng hành kiến tạo những không gian sống đáng tự hào.',
+		'about_values'         => "Tận tâm|Luôn đặt lợi ích khách hàng lên hàng đầu.\nChính trực|Minh bạch về giá, nguồn gốc sản phẩm.\nHiệu quả|Tối ưu quy trình, giao hàng nhanh chóng.\nĐồng hành|Hỗ trợ khách hàng trước, trong và sau khi mua.",
+		'about_awards_desc'    => 'Những giải thưởng và chứng nhận là minh chứng cho nỗ lực không ngừng của đội ngũ Hòa Bình Home. (Ảnh mẫu – thay bằng ảnh giấy chứng nhận thật.)',
+	) as $k => $v ) {
+		update_field( 'field_fhb_' . $k, $v, $ab );
+	}
+	// Ảnh bìa khối 360°.
+	update_field( 'field_fhb_tour_image', fhb_demo_img( 'showroom.jpg' ), fhb_home_id() );
+	update_field( 'field_fhb_tour_title', 'Bắt đầu trải nghiệm không gian', fhb_home_id() );
+	$log[] = 'trang Showroom, Yêu thích, Giới thiệu';
+
+	// 2) Sản phẩm mua kèm.
+	$acc = array_filter( array( $sku( 'HB-PK05' ), $sku( 'HB-PK02' ), $sku( 'HB-PK01' ) ) );
+	foreach ( fhb_demo_product_list() as $p ) {
+		$id = $sku( $p[1] );
+		if ( ! $id ) {
+			continue;
+		}
+		$prod = wc_get_product( $id );
+		if ( 0 === strpos( $p[1], 'HB-BC' ) ) {
+			$prod->set_cross_sell_ids( $acc );
+		} elseif ( 0 === strpos( $p[1], 'HB-LV' ) ) {
+			$prod->set_cross_sell_ids( array_filter( array( $sku( 'HB-VL01' ), $sku( 'HB-VL02' ) ) ) );
+		} elseif ( 0 === strpos( $p[1], 'HB-B0' ) ) {
+			$prod->set_cross_sell_ids( array_filter( array( $sku( 'HB-B01' ), $sku( 'HB-B02' ), $sku( 'HB-B03' ) ) ) );
+			$prod->set_cross_sell_ids( array_values( array_diff( $prod->get_cross_sell_ids(), array( $id ) ) ) );
+		}
+		// 3) Gạch: số viên/thùng, xuất xứ, tồn kho hàng xả kho.
+		if ( 0 === strpos( $p[1], 'HB-G' ) ) {
+			$pcs = array( '40 x 40 cm' => 6, '60 x 60 cm' => 4, '15 x 80 cm' => 6, '80 x 80 cm' => 3, '30 x 60 cm' => 8, '30 x 30 cm' => 11, '20 x 20 cm' => 25, '20 x 120 cm' => 5, '15 x 90 cm' => 7 );
+			if ( 'thùng' === $p[8] && isset( $pcs[ $p[9] ] ) ) {
+				update_post_meta( $id, 'product_pcs', $pcs[ $p[9] ] );
+				update_post_meta( $id, '_product_pcs', 'field_fhb_product_pcs' );
+			}
+			$origin = in_array( $p[3], array( 'Prime' ), true ) ? 'Tây Ban Nha' : ( 'Kim Phong' === $p[3] ? 'Trung Quốc' : 'Việt Nam' );
+			$tax    = fhb_demo_attr_tax( 'xuat-xu', 'Xuất xứ' );
+			$t      = term_exists( $origin, $tax );
+			if ( ! $t ) {
+				$t = wp_insert_term( $origin, $tax );
+			}
+			$attrs = $prod->get_attributes();
+			$at    = new WC_Product_Attribute();
+			$at->set_id( wc_attribute_taxonomy_id_by_name( 'xuat-xu' ) );
+			$at->set_name( $tax );
+			$at->set_options( array( (int) ( is_array( $t ) ? $t['term_id'] : $t ) ) );
+			$at->set_position( 9 );
+			$at->set_visible( true );
+			$at->set_variation( false );
+			$attrs[ $tax ] = $at;
+			$prod->set_attributes( $attrs );
+			if ( in_array( fhb_demo_tid( 'gach-xa-kho' ), $prod->get_category_ids(), true ) ) {
+				$prod->set_manage_stock( true );
+				$prod->set_stock_quantity( 120 + ( crc32( $p[1] ) % 900 ) );
+			}
+		}
+		$prod->save();
+	}
+	delete_transient( 'wc_attribute_taxonomies' );
+	$log[] = 'mua kèm, viên/thùng, xuất xứ, tồn kho';
+
+	// 4) Thêm Showroom vào menu footer cột 1.
+	$locs = get_theme_mod( 'nav_menu_locations', array() );
+	if ( ! empty( $locs['footer_1'] ) ) {
+		$has = false;
+		foreach ( (array) wp_get_nav_menu_items( $locs['footer_1'] ) as $it ) {
+			if ( (int) $it->object_id === (int) $sr ) {
+				$has = true;
+			}
+		}
+		if ( ! $has ) {
+			wp_update_nav_menu_item( $locs['footer_1'], 0, array( 'menu-item-object' => 'page', 'menu-item-object-id' => $sr, 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish' ) );
+		}
+	}
+	return implode( ', ', $log );
 }
 
 function fhb_demo_home() {

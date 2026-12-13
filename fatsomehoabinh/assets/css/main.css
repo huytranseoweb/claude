@@ -57,9 +57,9 @@ ul{margin:0;padding:0}
 .logo-mark{display:grid;place-items:center;width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,#e3262b 0 50%,#0f5c99 50%);color:#fff;font-weight:800;font-size:20px}
 .logo-text b{display:block;font-size:22px;line-height:1;text-transform:uppercase;letter-spacing:.5px}
 .logo-text small{font-size:13px;letter-spacing:6px;color:var(--red);font-weight:700}
-.search{flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid var(--primary);border-radius:999px;padding:3px 4px 3px 16px;max-width:520px;color:var(--muted)}
-.search input{flex:1;border:0;outline:0;padding:9px 4px;min-width:0;background:transparent;color:var(--text)}
-.search button{border:0;background:var(--primary);color:#fff;border-radius:999px;padding:8px 18px;font-weight:600;cursor:pointer}
+.hsearch{flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid var(--primary);border-radius:999px;padding:3px 4px 3px 16px;max-width:520px;color:var(--muted)}
+.hsearch input{flex:1;border:0;outline:0;padding:9px 4px;min-width:0;background:transparent;color:var(--text)}
+.hsearch button{border:0;background:var(--primary);color:#fff;border-radius:999px;padding:8px 18px;font-weight:600;cursor:pointer}
 .hotline{display:flex;align-items:center;gap:8px;margin-left:auto}
 .hotline b{display:block;font-size:16px;color:var(--text)}
 .hotline small{display:block;font-size:12px;color:var(--muted);text-align:center}
@@ -321,7 +321,7 @@ ul{margin:0;padding:0}
 /* Forms (CF7 + chung) */
 .wpcf7 p{margin:0 0 12px}
 .wpcf7 label{display:block;font-size:14px;font-weight:500}
-input[type=text],input[type=email],input[type=tel],input[type=number],input[type=password],input[type=search]:not(.search input),input[type=date],input[type=url],select,textarea{width:100%;border:1px solid #cfd8e3;border-radius:10px;padding:11px 14px;background:#fff;outline:0;transition:.2s}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=password],input[type=search]:not(.hsearch input),input[type=date],input[type=url],select,textarea{width:100%;border:1px solid #cfd8e3;border-radius:10px;padding:11px 14px;background:#fff;outline:0;transition:.2s}
 input:focus,select:focus,textarea:focus{border-color:var(--primary-2);box-shadow:0 0 0 3px rgba(27,127,208,.12)}
 textarea{min-height:110px;resize:vertical}
 .wpcf7-submit,button[type=submit].button,.button,.woocommerce .button,.woocommerce button.button,.woocommerce a.button{display:inline-flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-weight:600;cursor:pointer;transition:.2s}
@@ -516,7 +516,7 @@ form.cart.variations_form{display:block}
 	.logo img{max-height:48px}
 	.logo-mark{width:42px;height:42px;font-size:16px}
 	.logo-text b{font-size:17px}
-	.search{order:5;flex-basis:100%;max-width:none}
+	.hsearch{order:5;flex-basis:100%;max-width:none}
 	.hbtn{margin-left:auto;padding:8px 10px}
 	.hbtn span:not(.cart-count){display:none}
 	.hbtn-account{margin-left:auto}
@@ -895,3 +895,327 @@ body.single-post,body.single-post .site-main{background:#fff}
 	.shop-filter__apply{display:block;position:sticky;bottom:0;background:#fff;padding:12px 0}
 }
 @media (min-width:901px){.shop-filter{position:static;max-height:none;overflow:visible;padding-right:0}}
+
+/* =================== v1.3: Rà soát theo mẫu =================== */
+@media (max-width:900px){.shop-layout{grid-template-columns:1fr}}
+@media (min-width:901px){.shop-layout{grid-template-columns:228px 1fr}}
+
+/* Header: nút Yêu thích */
+.wish-count{position:absolute;top:-6px;right:-4px;background:var(--red);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.wish-count[hidden]{display:none}
+.nav-toggle small{display:block;font-size:11px;line-height:1;color:#333}
+.mnav__acc{display:flex;align-items:center;gap:8px;padding:12px 4px;margin-bottom:10px;color:var(--text)}
+
+/* Thanh xếp theo */
+.shop-bar{justify-content:space-between}
+.shop-bar__count{font-size:16px;color:var(--text)}
+.shop-bar__count b{font-weight:700}
+.sortbar{display:flex;align-items:center;gap:12px;font-size:16px;color:#555;margin-left:auto}
+.sortbar__label{color:#555}
+.sortbar a{color:#555}
+.sortbar a.is-active{color:var(--primary);font-weight:600}
+.sortbar i{width:1px;height:14px;background:#cfd6df}
+.sortbar__price span{font-size:13px;letter-spacing:-2px;margin-left:2px}
+.sortbar__price span.asc,.sortbar__price span.desc{color:var(--primary)}
+.shop-chips{display:none}
+
+/* Hàng danh mục con */
+.subcats .slider__track{grid-auto-columns:100px}
+.subcat__img--all{background:#eef3f9;border-radius:50%}
+.subcats--round .subcat__img{width:54px;height:54px;border-radius:50%;overflow:hidden;background:#eef1f5}
+.subcats--round .subcat__img img{width:100%;height:100%;max-height:none;object-fit:cover}
+.subcats--round .subcat.is-active .subcat__img{box-shadow:0 0 0 2px var(--primary)}
+
+/* Thẻ sản phẩm: tim + giỏ */
+.p-card__acts{display:flex;gap:6px;flex:none}
+.p-card__wish{flex:none;width:32px;height:32px;border:1px solid #cfd6df;border-radius:50%;display:grid;place-items:center;color:#444;background:#fff;cursor:pointer;padding:0}
+.p-card__wish:hover,.p-card__wish.is-on{color:var(--red);border-color:var(--red)}
+.p-card__wish.is-on svg{fill:var(--red)}
+.cat-block .p-card__wish,.deal .p-card__wish,.cat-hero .p-card__wish{display:none}
+
+/* Lưới gạch 3 cột ảnh lớn */
+.grid--tiles{grid-template-columns:repeat(3,1fr);gap:8px}
+.p-card--tile{border-radius:6px}
+.p-card--tile .p-card__img{aspect-ratio:1/1}
+.p-card--tile .p-card__body{padding:8px 10px 10px;gap:2px}
+.p-card__line{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+.p-card--tile .p-card__title{font-size:13px;-webkit-line-clamp:1;min-height:0;flex:1}
+.p-card--tile .p-card__size{flex:none;font-size:11px;background:#f1f3f6;border:0;border-radius:4px;padding:1px 6px}
+.p-card--tile .p-price__now{font-size:14.5px}
+.p-card--tile .p-card__wish,.p-card--tile .p-card__cart{width:28px;height:28px}
+.p-card__meta{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 0;font-size:11.5px}
+.p-card__stock{display:inline-flex;align-items:center;gap:4px;background:#dff5e6;color:#1f8a4c;border-radius:4px;padding:2px 8px;font-weight:600;flex-basis:100%}
+.p-card__meta .p-card__size{border:1px solid #cfd6df;background:#fff}
+.p-card__origin{border:1px solid #cfd6df;border-radius:4px;padding:0 6px;color:#555}
+.page-sep{grid-column:1/-1;display:flex;align-items:center;gap:20px;color:#666;margin:18px 0}
+.page-sep::before,.page-sep::after{content:"";flex:1;height:1px;background:#cfd6df}
+.infinite-status{text-align:center;color:var(--muted);padding:14px 0;min-height:10px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #c6d3e2;border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Khối ưu đãi Gạch xả kho */
+.cat-hero--hot{background:#fde9ea}
+.cat-hero--hot .cat-hero__banner{border-color:#e3262b}
+.cat-hero--hot .cat-hero__slider{border-color:#e3262b}
+.cat-hero--hot .cat-hero__title b,.cat-hero--hot .cat-hero__title em{color:#1351b8}
+
+/* ===== Chi tiết sản phẩm ===== */
+.single-product div.product.sp-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+.sp-left{min-width:0}
+.sp-right{min-width:0}
+.sp-bottom{grid-column:1/-1;min-width:0}
+.sp-gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sp-gallery--one{grid-template-columns:1fr}
+.sp-gallery__item{display:block;border-radius:6px;overflow:hidden;background:#f4f6f9;aspect-ratio:1/1;cursor:zoom-in}
+.sp-gallery__item img{width:100%;height:100%;object-fit:cover}
+.sp-gallery__item.is-more{display:none}
+.sp-gallery.is-expanded .is-more{display:block}
+.sp-gallery__more{margin:10px auto 0;display:flex}
+.sp-left__extra{margin-top:20px}
+.side-box{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px;background:#fff}
+.side-box__title{font-size:18px;font-weight:500;margin:0;padding:14px 20px;background:var(--soft-2);border-bottom:1px solid var(--line)}
+.side-box__head{display:flex;align-items:center;justify-content:space-between;background:var(--soft-2);border-bottom:1px solid var(--line);padding-right:16px}
+.side-box__head .side-box__title{border:0}
+.link-btn{background:none;border:0;color:var(--muted);font-size:13px;cursor:pointer}
+.side-box .mini-grid{padding:10px;gap:8px}
+.side-box .center{padding:0 0 14px}
+.side-box .slider{padding:10px}
+.side-box .slider__track{grid-auto-columns:calc((100% - 3*10px)/4)}
+.p-card--mini .p-card__body{padding:8px}
+.p-card--mini .p-card__title{font-size:13px}
+.p-card--mini .p-price__now{font-size:14px}
+.p-card--mini .p-price__old{font-size:11px}
+.p-card--mini .p-card__size{display:none}
+.p-card--mini .p-card__acts{position:absolute;right:6px;top:calc(100% - 100px);flex-direction:column}
+.p-card--mini{position:relative}
+.p-card--mini .p-card__wish,.p-card--mini .p-card__cart{width:26px;height:26px;background:#fff}
+.p-card--mini .p-card__foot{position:static}
+.p-card--mini .p-card__acts{position:absolute;right:6px;top:6px}
+.sp-meta{align-items:center}
+.copy-btn{background:none;border:0;padding:0 2px;color:#888;cursor:pointer;vertical-align:-2px}
+.copy-btn.is-done{color:#1f8a4c}
+.sp-wish{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:#555;cursor:pointer;padding:0;font-size:14px}
+.sp-wish.is-on{color:var(--red)}
+.sp-wish.is-on svg{fill:var(--red)}
+.sp-perpcs{color:var(--muted);font-size:13.5px;margin:-6px 0 8px 8px}
+.qty-unit,.qty-pcs{order:1;font-size:14px;color:#555;display:inline-flex;align-items:center;gap:6px}
+.qty-swap{order:1;color:var(--muted)}
+.qty-pcs input{width:76px;text-align:center;border-radius:999px;padding:10px 6px}
+.qty-note{order:2;flex-basis:100%;font-size:12.5px;color:var(--muted);font-style:italic;margin:0}
+.sp-total{order:2;flex-basis:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.sp-total strong{font-weight:500;font-size:17px}
+.sp-total b{font-size:24px;color:var(--text)}
+form.cart .btn-buy{order:3}
+form.cart .single_add_to_cart_button{order:4}
+.sp-specs dl{transition:max-height .3s}
+.sp-specs.is-collapsed dl{max-height:340px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.sp-specs__more{display:flex;align-items:center;gap:4px;margin:4px auto 16px;border:1px solid var(--primary);color:var(--primary);background:#fff;border-radius:999px;padding:6px 18px;font-size:13px;cursor:pointer}
+/* Combo */
+.combo{border:1px solid #c7d7ea;border-radius:14px;overflow:hidden;margin:16px 0}
+.combo__head{background:linear-gradient(90deg,#0f5c99,#0b3c66);color:#fff;text-align:center;font-weight:600;padding:12px;font-size:16px}
+.combo__list{padding:8px;display:grid;gap:8px;background:#f5f8fb}
+.combo__item{display:grid;grid-template-columns:auto 70px 1fr;gap:12px;align-items:center;background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer}
+.combo__item.is-main{grid-template-columns:70px 1fr}
+.combo__item input{width:18px;height:18px;accent-color:var(--primary)}
+.combo__img img{width:70px;height:70px;object-fit:cover;border-radius:6px}
+.combo__info{display:flex;flex-direction:column;gap:2px;position:relative}
+.combo__name{font-size:14px}
+.combo__name em{font-style:normal;font-size:11px;background:#dff5e6;color:#1f8a4c;border-radius:999px;padding:1px 8px;margin-right:4px}
+.combo__info .p-price__now{font-size:15px}
+.combo__link{position:absolute;right:0;bottom:0;font-size:12px;color:var(--primary)}
+.combo__foot{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid #dde6f0}
+.combo__foot b{color:var(--red);font-size:18px}
+/* Thanh mua dính */
+.sticky-buy__in{flex-wrap:wrap}
+.sticky-buy__prod{display:flex;align-items:center;gap:16px;flex:1;min-width:0}
+.sticky-buy__acts{display:flex;align-items:center;gap:10px}
+.sticky-buy__ico,.sticky-buy__show,.sticky-buy__choose{display:none}
+.sticky-buy__note{flex-basis:100%;text-align:right;margin:0;font-size:13px;color:#555}
+.sticky-buy__note a{color:var(--primary);font-weight:600}
+.btn-outline-red{border:1.5px solid var(--red);color:var(--red);background:#fff}
+/* Lightbox */
+.lightbox{position:fixed;inset:0;background:rgba(10,14,20,.92);z-index:400;display:grid;place-items:center}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:92vw;max-height:88vh;object-fit:contain;border-radius:6px}
+.lightbox__x{position:absolute;top:14px;right:18px;background:none;border:0;color:#fff;font-size:40px;cursor:pointer}
+.lightbox__nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);border:0;color:#fff;font-size:40px;width:56px;height:56px;border-radius:50%;cursor:pointer}
+.lightbox__nav.prev{left:16px}.lightbox__nav.next{right:16px}
+
+/* ===== Trang hướng dẫn / chính sách ===== */
+.doc-page{background:#eef1f5;padding:24px 0 40px;margin-bottom:-60px}
+.doc-layout{display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start}
+.doc-card{background:#fff;border-radius:14px;padding:28px 34px}
+.doc-card .entry-title{font-size:26px;color:var(--navy)}
+.doc-card .entry-content{font-size:15px}
+.doc-nav{background:#fff;border-radius:14px;padding:18px 14px;position:sticky;top:16px}
+.doc-nav h2{font-size:18px;font-weight:600;margin:0 0 10px 8px}
+.doc-nav a{display:block;padding:10px 12px;border-radius:8px;font-size:15.5px}
+.doc-nav a.is-active{background:#dcecfb;color:var(--text)}
+
+/* ===== 404 ===== */
+.notfound-page{background:#eef1f5;padding:40px 0;margin-bottom:-60px}
+.notfound .custom-logo{margin:0 auto 10px;max-height:70px;width:auto}
+.notfound h1{font-size:110px;line-height:1;color:var(--navy);margin:10px 0}
+.notfound h2{font-size:20px}
+.notfound p{color:var(--muted)}
+.notfound__btns{display:flex;gap:16px;justify-content:center;margin-top:20px}
+
+/* ===== Tham quan 360° ===== */
+.strip__360{display:inline-grid;place-items:center;border:2px solid #fff;border-radius:8px;padding:2px 8px;font-size:18px;margin-left:12px}
+.strip{margin-top:50px}
+.tour{position:relative;height:clamp(320px,42vw,600px);background:#111;overflow:hidden}
+.tour__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.tour__play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:none;border:0;color:#fff;cursor:pointer;text-transform:uppercase}
+.tour__btn{width:78px;height:78px;border-radius:50%;background:#0b3c66;border:3px solid #fff;display:grid;place-items:center;padding-left:4px;transition:.2s}
+.tour__play:hover .tour__btn{transform:scale(1.08)}
+.tour__play b{font-size:clamp(20px,2.4vw,32px)}
+.tour__play small{text-transform:none;font-size:16px}
+.tour iframe{width:100%;height:100%;border:0}
+.blog-home{margin-top:10px}
+
+/* ===== Giới thiệu ===== */
+.about{margin-bottom:-60px}
+.about-hero{position:relative;background:#2b2f36 center/cover no-repeat;color:#fff;padding:90px 0;text-align:center;border-bottom:10px solid #eef1f5}
+.about-hero::before{content:"";position:absolute;inset:0;background:rgba(20,24,30,.62)}
+.about-hero__in{position:relative;max-width:900px}
+.about-hero h1,.about-hero h2{font-size:clamp(26px,3vw,38px);font-weight:500}
+.about-hero__text p{font-size:15.5px;line-height:1.8}
+.about-timeline__lead{max-width:520px;margin:0 auto 40px}
+.timeline-h{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:30px;position:relative;padding-top:26px}
+.timeline-h::before{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:rgba(255,255,255,.4)}
+.timeline-h li{position:relative}
+.timeline-h li::before{content:"";position:absolute;left:50%;top:-26px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#fff}
+.timeline-h b{font-size:19px}
+.timeline-h p{font-size:14.5px;opacity:.9}
+.about-vm{display:grid;grid-template-columns:1fr 1fr}
+.about-vm__item{position:relative;background:#333 center/cover;color:#fff;text-align:center;padding:120px 60px;min-height:360px}
+.about-vm__item::before{content:"";position:absolute;inset:0;background:rgba(20,24,30,.6)}
+.about-vm__item>*{position:relative}
+.about-vm__item h2{font-size:32px;font-weight:500}
+.about-vm__item p{font-size:14px;line-height:1.7}
+.about-philo{display:grid;grid-template-columns:1fr 1fr;background:#f1f2f4}
+.about-philo__img{background:#ccc center/cover;min-height:460px}
+.about-philo__text{padding:40px 40px 40px 40px}
+.about-philo__text h2{font-size:26px;font-weight:500;margin-top:12px}
+.about-philo__text li{margin-bottom:8px}
+.about-awards{text-align:center;padding:50px 16px 30px}
+.about-awards h2{font-size:34px;font-weight:500}
+.about-awards__lead{max-width:780px;margin:0 auto 26px;color:var(--muted)}
+.about-awards .wp-block-gallery{display:grid!important;grid-template-columns:1fr 1fr;gap:16px}
+.about-awards figure{margin:0!important;width:auto!important}
+.about-awards img{border-radius:8px}
+
+/* ===== Showroom ===== */
+.showroom-page{margin-bottom:-60px;padding-bottom:40px;background:#eef1f5}
+.sr-hero{position:relative;background:#2b2f36 center/cover;color:#fff;text-align:center;padding:70px 0 50px}
+.sr-hero::before{content:"";position:absolute;inset:0;background:rgba(20,24,30,.55)}
+.sr-hero__in{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px}
+.sr-hero h1{font-size:clamp(26px,3vw,40px);font-weight:600}
+.sr-hero a:not(.btn){color:#fff;text-decoration:underline}
+.sr-hero .btn{margin-top:18px}
+.showroom-page .cat-block{background:#fff;padding:24px 0;margin-bottom:0}
+.showroom-page .strip{margin-top:0}
+.sr-book{display:grid;grid-template-columns:1fr 1.3fr;background:#fff;border-radius:16px;overflow:hidden;margin-top:24px}
+.sr-book__map{position:relative;background:#e9edf2;min-height:420px}
+.sr-book__map iframe,.sr-book__map>img{width:100%;height:100%;min-height:420px;border:0;object-fit:cover}
+.sr-book__addr{position:absolute;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:center;background:#f5f7fa;padding:12px}
+.sr-book__addr img{width:90px;height:70px;object-fit:cover;border-radius:6px}
+.sr-book__addr b{display:block;font-size:14px}
+.sr-book__addr small{display:block;color:var(--muted);margin-bottom:6px}
+.sr-book__form{padding:28px 34px}
+.sr-book__form h2{text-align:center;font-size:24px}
+
+/* ===== Thanh dưới cùng (mobile) ===== */
+.mbar{display:none}
+
+/* ================= Mobile ================= */
+@media (max-width:900px){
+	.header-main{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px 10px}
+	.nav-toggle{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px}
+	.logo{justify-self:center}
+	.hbtn{border:0;padding:6px;margin:0}
+	.hsearch{grid-column:1/-1;order:0}
+	.hsearch button{display:none}
+	.hsearch input{padding:7px 4px}
+	.float-cta{display:none}
+	.mbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 18px rgba(16,42,80,.12);z-index:85;padding:6px 4px calc(6px + env(safe-area-inset-bottom));align-items:end}
+	.mbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#333;text-align:center}
+	.mbar__hot{color:var(--red)!important}
+	.mbar__main{position:relative;top:-14px}
+	.mbar__circle{width:54px;height:54px;border-radius:50%;background:linear-gradient(180deg,#ff7a1a,#e3262b);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(227,38,43,.4)}
+	.mbar__call .ico{color:#fff;background:#1f9e57;border-radius:50%;padding:5px;width:32px;height:32px}
+	.mbar__zalo .zalo-txt{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#0a68ff;color:#fff;font-size:10px}
+	body{padding-bottom:70px}
+	body.single-product .mbar{display:none}
+	/* Trang chủ: banner trượt ngang, ẩn hộp cam kết, dịch vụ cuộn ngang */
+	.hero__main{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none}
+	.hero__main::-webkit-scrollbar{display:none}
+	.hero__main>.banner,.hero__subs>.banner{flex:0 0 100%;scroll-snap-align:start}
+	.hero__subs{display:contents}
+	.usp-box{display:none}
+	.features{display:flex;overflow-x:auto;scrollbar-width:none;gap:10px}
+	.features::-webkit-scrollbar{display:none}
+	.feature{flex:0 0 auto}
+	.deal__grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:42%;grid-template-columns:none;overflow-x:auto;scrollbar-width:none}
+	/* Danh mục */
+	.shop-chips{display:block;margin-bottom:10px}
+	.shop-chips__row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
+	.shop-chips__row::-webkit-scrollbar{display:none}
+	.chip-sm{flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid #cfd6df;background:#fff;border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer}
+	.chip-sm em{font-style:normal;background:var(--primary);color:#fff;border-radius:999px;font-size:11px;padding:0 6px}
+	.shop-chips__row2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+	.shop-chips__row2 .f-check{font-size:13px;padding:4px 0}
+	.sort-pill{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#555}
+	.sort-pill select{width:auto;border:1px solid var(--primary);color:var(--primary);border-radius:999px;padding:4px 10px;font-size:13px}
+	.shop-bar,.filter-toggle{display:none}
+	.grid--tiles{grid-template-columns:1fr 1fr}
+	.subcats .slider__track{grid-auto-columns:84px}
+	/* Sản phẩm */
+	.single-product div.product.sp-layout{grid-template-columns:1fr}
+	.sp-left{display:contents}
+	.sp-gallery,.sp-gallery__more{order:1}
+	.sp-right{order:2}
+	.sp-left__extra{order:3;min-width:0}
+	.sp-bottom{order:4}
+	.sticky-buy__in{gap:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+	.sticky-buy__prod{flex-basis:100%}
+	.sticky-buy__prod img{display:block!important;width:44px;height:44px}
+	.sticky-buy__name{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+	.sticky-buy__acts{flex-basis:100%;gap:8px}
+	.sticky-buy__buy,.sticky-buy__add,.sticky-buy__note{display:none}
+	.sticky-buy__ico,.sticky-buy__show,.sticky-buy__choose{display:inline-grid;place-items:center}
+	.sticky-buy__ico{flex:none;width:40px;height:40px;border-radius:50%;color:#fff;font-size:10px;font-weight:700}
+	.sticky-buy__call{background:#1f9e57}
+	.sticky-buy__zalo{background:#0a68ff}
+	.sticky-buy__show,.sticky-buy__choose{flex:1;padding:10px 8px;font-size:14px}
+	.sticky-buy.is-show{transform:none}
+	.doc-layout{grid-template-columns:1fr}
+	.doc-nav{position:static;order:-1}
+	.doc-card{padding:20px}
+	.about-vm,.about-philo{grid-template-columns:1fr}
+	.about-vm__item{padding:70px 24px;min-height:0}
+	.about-philo__img{min-height:260px}
+	.timeline-h{grid-template-columns:1fr}
+	.sr-book{grid-template-columns:1fr}
+	.sr-book__form{padding:20px}
+}
+@media (max-width:640px){
+	.sortbar{display:none}
+	.side-box .slider__track{grid-auto-columns:46%}
+}
+/* v1.3.1 */
+.shop-main{min-width:0}
+.p-card--mini .badge{display:none}
+.grid--5 .p-card__acts,.cat-hero .p-card__acts,.related-box .p-card__acts{position:absolute;right:8px;top:8px;flex-direction:column;opacity:0;transition:.2s}
+.grid--5 .p-card:hover .p-card__acts,.grid--5 .p-card__wish.is-on{opacity:1}
+.grid--5 .p-card__acts:has(.is-on){opacity:1}
+.grid--5 .p-card__wish,.grid--5 .p-card__cart{background:#fff}
+@media (max-width:900px){
+	.header-main{grid-template-columns:auto 1fr auto auto}
+	.nav-toggle{grid-row:1;grid-column:1}
+	.logo{grid-row:1;grid-column:2}
+	.hbtn-wish{grid-row:1;grid-column:3}
+	.hbtn-cart{grid-row:1;grid-column:4}
+	.hsearch{grid-row:2;grid-column:1/-1}
+	.grid--5 .p-card__acts{opacity:1}
+}

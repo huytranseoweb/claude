@@ -17,7 +17,7 @@ $uid = 'cb' . $parent->term_id;
 ?>
 <section class="cat-block cat-block--<?php echo (int) $style; ?>">
 	<div class="container">
-		<h2 class="sec-title"><span><?php echo fhb_icon( $args['icon'], 34 ); ?><?php echo esc_html( $args['title'] ? $args['title'] : $parent->name ); ?></span></h2>
+		<?php if ( empty( $args['no_title'] ) ) : ?><h2 class="sec-title"><span><?php echo fhb_icon( $args['icon'], 34 ); ?><?php echo esc_html( $args['title'] ? $args['title'] : $parent->name ); ?></span></h2><?php endif; ?>
 		<div class="cat-block__wrap">
 			<?php if ( 2 === $style ) : ?>
 				<a class="cat-block__side" href="<?php echo esc_url( $args['banner_link'] ? $args['banner_link'] : get_term_link( $parent ) ); ?>">

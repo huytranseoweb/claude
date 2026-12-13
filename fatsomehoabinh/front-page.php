@@ -126,9 +126,7 @@ if ( fhb_opt( 'block2_cat' ) ) {
 		<div class="showroom__img"><?php echo fhb_img( fhb_opt( 'showroom_image' ), 'large', 'Showroom' ); ?></div>
 	</div>
 </section>
-<?php if ( fhb_opt( 'strip_text' ) ) : ?>
-	<a class="strip" href="<?php echo esc_url( fhb_opt( 'strip_link', '#' ) ); ?>"><span class="container"><?php echo esc_html( fhb_opt( 'strip_text' ) ); ?> <?php echo fhb_icon( 'cube', 44 ); ?></span></a>
-<?php endif; ?>
+<?php fhb_tour_section(); ?>
 
 <?php
 /* CẨM NANG */
@@ -145,7 +143,7 @@ if ( $bq->have_posts() ) :
 	$blog_url = get_option( 'page_for_posts' ) ? get_permalink( get_option( 'page_for_posts' ) ) : home_url( '/' );
 	?>
 	<section class="blog-home container">
-		<h2 class="sec-title sec-title--plain"><span><?php echo esc_html( fhb_opt( 'blog_title', 'Cẩm nang nhà đẹp' ) ); ?></span></h2>
+		<h2 class="sec-title"><span><?php echo fhb_icon( 'building', 34 ); ?><?php echo esc_html( fhb_opt( 'blog_title', 'Cẩm nang nhà đẹp' ) ); ?></span></h2>
 		<div class="blog-home__grid">
 			<div class="blog-home__main">
 				<?php $n = 0; while ( $bq->have_posts() ) : $bq->the_post(); $n++; ?>

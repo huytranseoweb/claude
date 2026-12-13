@@ -77,18 +77,19 @@ function fhb_single_meta() {
 	$showroom = function_exists( 'get_field' ) ? get_field( 'product_showroom', $product->get_id() ) : false;
 	echo '<div class="sp-meta">';
 	if ( $product->get_sku() ) {
-		echo '<span>SKU: <b>' . esc_html( $product->get_sku() ) . '</b></span>';
+		echo '<span>SKU: <b>' . esc_html( $product->get_sku() ) . '</b> <button type="button" class="copy-btn" data-copy="' . esc_attr( $product->get_sku() ) . '" aria-label="Sao chép mã">' . fhb_icon( 'copy', 13 ) . '</button></span>';
 	}
 	echo $product->is_in_stock() ? '<span class="stock-in"><i></i>Còn hàng</span>' : '<span class="stock-out"><i></i>Hết hàng</span>';
 	if ( $showroom ) {
 		echo '<a class="sp-meta__showroom" href="#" data-modal="modal-showroom">Có tại showroom</a>';
 	}
+	echo '<button type="button" class="sp-wish" data-wish="' . (int) $product->get_id() . '" aria-label="Yêu thích">' . fhb_icon( 'heart', 16 ) . ' <span>Yêu thích</span></button>';
 	$brand = fhb_brand_name( $product->get_id() );
 	if ( $brand ) {
 		echo '<span>Thương hiệu: <b>' . esc_html( $brand ) . '</b></span>';
 	}
 	echo '</div>';
-	echo '<div class="sp-pricebox"><div><strong>Tổng tiền</strong><small>(đã bao gồm VAT)</small></div>' . fhb_price_block( $product ) . '</div>';
+	echo '<div class="sp-pricebox"><div><strong>' . ( function_exists( 'fhb_pcs_per_box' ) && fhb_pcs_per_box( $product->get_id() ) > 1 ? 'Đơn giá' : 'Tổng tiền' ) . '</strong><small>(đã bao gồm VAT)</small></div>' . fhb_price_block( $product ) . '</div>';
 	if ( $product->get_short_description() ) {
 		echo '<div class="sp-excerpt">' . wp_kses_post( wpautop( $product->get_short_description() ) ) . '</div>';
 	}
@@ -150,18 +151,32 @@ function fhb_single_specs() {
 		}
 	}
 	foreach ( preg_split( '/\r\n|\r|\n/', (string) $raw ) as $line ) {
-		if ( strpos( $line, '|' ) !== false ) {
+		if ( strpos( $line, '|' ) !== false && 0 !== stripos( trim( $line ), 'Thông số|' ) ) {
 			$rows[] = array_map( 'trim', explode( '|', $line, 2 ) );
 		}
 	}
+	$seen = array();
+	$rows = array_values( array_filter( $rows, function ( $r ) use ( &$seen ) {
+		$k = function_exists( 'mb_strtolower' ) ? mb_strtolower( trim( $r[0] ) ) : strtolower( trim( $r[0] ) );
+		if ( '' === $k || isset( $seen[ $k ] ) || ! isset( $r[1] ) || '' === trim( $r[1] ) ) {
+			return false;
+		}
+		$seen[ $k ] = 1;
+		return true;
+	} ) );
 	if ( ! $rows ) {
 		return;
 	}
-	echo '<div class="sp-specs"><h3>Thông số ' . esc_html( $product->get_name() ) . '</h3><dl>';
+	$many = count( $rows ) > 10;
+	echo '<div class="sp-specs' . ( $many ? ' is-collapsed' : '' ) . '" data-specs><h3>Thông số ' . esc_html( $product->get_name() ) . '</h3><dl>';
 	foreach ( $rows as $r ) {
 		echo '<div><dt>' . esc_html( $r[0] ) . ':</dt><dd>' . esc_html( $r[1] ) . '</dd></div>';
 	}
-	echo '</dl></div>';
+	echo '</dl>';
+	if ( $many ) {
+		echo '<button type="button" class="sp-specs__more" data-specs-toggle>Xem tất cả ' . fhb_icon( 'chev-d', 14 ) . '</button>';
+	}
+	echo '</div>';
 }
 
 // Tab sản phẩm: đổi tên.
@@ -172,20 +187,6 @@ add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
 	unset( $tabs['additional_information'] );
 	return $tabs;
 } );
-
-// Sản phẩm tương tự (cùng danh mục).
-add_action( 'woocommerce_after_single_product_summary', function () {
-	global $product;
-	$ids = wc_get_related_products( $product->get_id(), 10 );
-	if ( ! $ids ) {
-		return;
-	}
-	echo '<section class="box related-box"><div class="box__head"><h2>Sản phẩm tương tự</h2></div><div class="slider" data-slider><div class="slider__track">';
-	foreach ( $ids as $id ) {
-		fhb_product_card( $id );
-	}
-	echo '</div><button class="slider__btn prev" aria-label="Trước">' . fhb_icon( 'chev-l' ) . '</button><button class="slider__btn next" aria-label="Sau">' . fhb_icon( 'chev-r' ) . '</button></div></section>';
-}, 25 );
 
 /**
  * Thẻ sản phẩm dùng chung.
@@ -209,3 +210,85 @@ function fhb_product_card( $product = null, $args = array() ) {
 add_filter( 'woocommerce_placeholder_img_src', function ( $src ) {
 	return FHB_URI . '/assets/img/placeholder.svg';
 } );
+
+// Breadcrumb/permalink sản phẩm: ưu tiên danh mục "thật" sâu nhất, bỏ các nhóm phụ.
+function fhb_is_aux_cat( $term_id ) {
+	$aux = array( 'kich-thuoc-gach', 'van-gach', 'be-mat-gach', 'gach-xa-kho' );
+	foreach ( array_merge( array( $term_id ), get_ancestors( $term_id, 'product_cat' ) ) as $id ) {
+		$t = get_term( $id, 'product_cat' );
+		if ( $t && ! is_wp_error( $t ) && in_array( $t->slug, $aux, true ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+add_filter( 'woocommerce_breadcrumb_main_term', function ( $main, $terms ) {
+	$best = null;
+	$bestd = -1;
+	foreach ( (array) $terms as $t ) {
+		if ( fhb_is_aux_cat( $t->term_id ) ) {
+			continue;
+		}
+		$d = count( get_ancestors( $t->term_id, 'product_cat' ) );
+		if ( $d > $bestd ) {
+			$best  = $t;
+			$bestd = $d;
+		}
+	}
+	return $best ? $best : $main;
+}, 10, 2 );
+
+// Sắp xếp kiểu mẫu: Bán chạy | % giảm giá | Giá.
+add_filter( 'woocommerce_get_catalog_ordering_args', function ( $args, $orderby ) {
+	if ( 'discount' === $orderby ) {
+		$args['orderby']  = 'meta_value_num';
+		$args['order']    = 'DESC';
+		$args['meta_key'] = '_fhb_discount';
+	}
+	return $args;
+}, 10, 2 );
+add_filter( 'woocommerce_catalog_orderby', function ( $o ) {
+	return array(
+		'popularity' => 'Bán chạy',
+		'discount'   => '% giảm giá',
+		'price'      => 'Giá tăng dần',
+		'price-desc' => 'Giá giảm dần',
+		'date'       => 'Mới nhất',
+	);
+} );
+add_filter( 'woocommerce_default_catalog_orderby', function () { return 'popularity'; } );
+// Lưu % giảm giá để sắp xếp.
+add_action( 'woocommerce_after_product_object_save', function ( $p ) {
+	if ( is_a( $p, 'WC_Product' ) ) {
+		update_post_meta( $p->get_id(), '_fhb_discount', fhb_discount( $p ) );
+	}
+} );
+
+/** Thanh "Xếp theo" dạng chữ như mẫu. */
+function fhb_sort_bar() {
+	$cur  = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'popularity'; // phpcs:ignore
+	$link = function ( $o ) {
+		return esc_url( add_query_arg( 'orderby', $o, remove_query_arg( array( 'paged', 'product-page' ) ) ) );
+	};
+	$price_next = 'price' === $cur ? 'price-desc' : 'price';
+	echo '<div class="sortbar"><span class="sortbar__label">Xếp theo:</span>';
+	echo '<a rel="nofollow" class="' . ( 'popularity' === $cur ? 'is-active' : '' ) . '" href="' . $link( 'popularity' ) . '">Bán chạy</a><i></i>';
+	echo '<a rel="nofollow" class="' . ( 'discount' === $cur ? 'is-active' : '' ) . '" href="' . $link( 'discount' ) . '">% giảm giá</a><i></i>';
+	echo '<a rel="nofollow" class="sortbar__price ' . ( in_array( $cur, array( 'price', 'price-desc' ), true ) ? 'is-active' : '' ) . '" href="' . $link( $price_next ) . '">Giá <span class="' . ( 'price-desc' === $cur ? 'desc' : ( 'price' === $cur ? 'asc' : '' ) ) . '">↓↑</span></a>';
+	echo '</div>';
+}
+
+/** Danh mục thuộc nhánh Gạch → dùng bố cục lưới ảnh lớn 3 cột. */
+function fhb_is_tile_cat( $term = null ) {
+	$term = $term ? $term : ( is_product_taxonomy() ? get_queried_object() : null );
+	if ( ! $term || 'product_cat' !== $term->taxonomy ) {
+		return false;
+	}
+	foreach ( array_merge( array( $term->term_id ), get_ancestors( $term->term_id, 'product_cat' ) ) as $id ) {
+		$t = get_term( $id, 'product_cat' );
+		if ( $t && in_array( $t->slug, array( 'gach', 'gach-xa-kho', 'kich-thuoc-gach', 'van-gach', 'be-mat-gach' ), true ) ) {
+			return true;
+		}
+	}
+	return false;
+}

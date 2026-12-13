@@ -64,6 +64,9 @@ function fhb_filter_scope_ids() {
 		return $ids;
 	}
 	$args = array( 'post_type' => 'product', 'post_status' => 'publish', 'numberposts' => 1000, 'fields' => 'ids' );
+	if ( is_search() ) {
+		$args['s'] = get_search_query();
+	}
 	if ( is_product_taxonomy() ) {
 		$t                 = get_queried_object();
 		$args['tax_query'] = array( array( 'taxonomy' => $t->taxonomy, 'field' => 'term_id', 'terms' => $t->term_id ) );
