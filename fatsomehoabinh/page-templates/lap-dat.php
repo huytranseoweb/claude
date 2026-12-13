@@ -128,7 +128,7 @@ $badge    = array( 'lắp đặt' => 'b-blue', 'tháo dỡ' => 'b-red', 'lắp t
 			<div class="container">
 				<h2 class="install-h2">Chính sách dịch vụ lắp đặt</h2>
 				<div class="policies">
-					<?php $cols = array( '#f5c400', '#e3262b', '#0f5c99', '#1e9e57' ); foreach ( $policies as $n => $p ) : ?>
+					<?php $cols = array( '#f5c400', '#e3262b', '#1b6395', '#1e9e57' ); foreach ( $policies as $n => $p ) : ?>
 						<div class="policy"><span class="policy__ico" style="background:<?php echo esc_attr( $cols[ $n % 4 ] ); ?>"><?php echo fhb_icon( $p[0], 28 ); ?></span><div><b><?php echo esc_html( isset( $p[1] ) ? $p[1] : '' ); ?></b><p><?php echo esc_html( isset( $p[2] ) ? $p[2] : '' ); ?></p></div></div>
 					<?php endforeach; ?>
 				</div>

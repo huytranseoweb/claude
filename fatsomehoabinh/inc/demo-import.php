@@ -15,6 +15,7 @@ const FHB_DEMO_STEPS = array(
 	'v2'       => 'Mega menu: thương hiệu, nhóm gạch, trang Thương hiệu/Lắp đặt, Cẩm nang',
 	'attrs'    => 'Thuộc tính sản phẩm cho bộ lọc',
 	'v3'       => 'Bổ sung v1.3: Showroom, Yêu thích, Giới thiệu, mua kèm, viên/thùng',
+	'brand'    => 'Logo, favicon, địa chỉ & điện thoại',
 	'menus'    => 'Menu',
 	'home'     => 'Nội dung trang chủ (ACF)',
 );
@@ -916,6 +917,58 @@ function fhb_demo_v3() {
 		}
 	}
 	return implode( ', ', $log );
+}
+
+function fhb_brand_media( $file, $title ) {
+	$map = (array) get_option( 'fhb_demo_media', array() );
+	$key = 'brand:' . $file . ':' . md5_file( FHB_DIR . '/assets/img/' . $file );
+	if ( ! empty( $map[ $key ] ) && get_post( $map[ $key ] ) ) {
+		return (int) $map[ $key ];
+	}
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	$tmp = wp_tempnam( $file );
+	copy( FHB_DIR . '/assets/img/' . $file, $tmp );
+	$id = media_handle_sideload( array( 'name' => $file, 'tmp_name' => $tmp ), 0, $title );
+	if ( is_wp_error( $id ) ) {
+		return 0;
+	}
+	$map[ $key ] = $id;
+	update_option( 'fhb_demo_media', $map, false );
+	return (int) $id;
+}
+
+function fhb_demo_brand() {
+	$logo = fhb_brand_media( 'logo-ngang.png', 'Logo Hòa Bình' );
+	$sq   = fhb_brand_media( 'logo-vuong.png', 'Logo Hòa Bình (vuông)' );
+	$ico  = fhb_brand_media( 'favicon.png', 'Biểu tượng Hòa Bình' );
+	if ( $logo ) {
+		set_theme_mod( 'custom_logo', $logo );
+	}
+	if ( $ico ) {
+		update_option( 'site_icon', $ico );
+	}
+	$addr = 'Tổ 23, Khu 5, Phường Thanh Miếu, Tỉnh Phú Thọ, Việt Nam';
+	$q    = rawurlencode( 'Tổ 23 Khu 5 Phường Thanh Miếu Phú Thọ' );
+	$home = fhb_home_id();
+	foreach ( array(
+		'hotline'      => '0210 2211 211',
+		'address'      => $addr,
+		'map_url'      => 'https://www.google.com/maps/search/?api=1&query=' . $q,
+		'zalo'         => '',
+		'company_info' => "© CÔNG TY HÒA BÌNH – QUALITY BUILDS TRUST\nĐịa chỉ: " . $addr . " · Điện thoại: 0210 2211 211",
+	) as $k => $v ) {
+		update_field( 'field_fhb_' . $k, $v, $home );
+	}
+	$sr = fhb_demo_page_id( 'showroom' );
+	if ( $sr ) {
+		update_field( 'field_fhb_sr_map_embed', 'https://www.google.com/maps?q=' . $q . '&output=embed', $sr );
+	}
+	if ( $sq ) {
+		update_option( 'fhb_logo_square', $sq );
+	}
+	return 'logo #' . $logo . ', favicon #' . $ico . ', thông tin liên hệ';
 }
 
 function fhb_demo_home() {
