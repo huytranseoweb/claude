@@ -1251,3 +1251,6 @@ form.cart .single_add_to_cart_button{order:4}
 .footer-cert{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .footer-cert small{font-weight:600;font-size:13px}
 @media (max-width:900px){.footer-menus{grid-template-columns:1fr 1fr}.footer-top__grid.no-fb{grid-template-columns:1fr}.footer-cert{align-items:flex-start}}
+/* v1.6 – Header chỉnh được */
+.topbar picture,.topbar picture img{display:block;width:100%;height:auto}
+.topbar--img{background:none!important}

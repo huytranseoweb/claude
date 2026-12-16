@@ -8,20 +8,26 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main">Bỏ qua tới nội dung</a>
-<?php if ( fhb_flag( 'topbar_show' ) ) :
-	$tb_img  = fhb_opt( 'topbar_image' );
-	$tb_link = fhb_opt( 'topbar_link', '#' );
+<?php
+$hd = fhb_header();
+if ( $hd['tb_show'] ) :
+	$tb_tag = $hd['tb_link'] ? 'a' : 'div';
 	?>
-	<a class="topbar<?php echo $tb_img ? ' topbar--img' : ''; ?>" href="<?php echo esc_url( $tb_link ); ?>">
-		<?php if ( $tb_img ) : echo fhb_img( $tb_img, 'full', fhb_opt( 'topbar_text' ) ); else : ?>
+	<<?php echo $tb_tag; ?> class="topbar<?php echo $hd['tb_img'] ? ' topbar--img' : ''; ?>"<?php echo $hd['tb_link'] ? ' href="' . esc_url( $hd['tb_link'] ) . '"' : ''; ?>>
+		<?php if ( $hd['tb_img'] ) : ?>
+			<picture>
+				<?php if ( $hd['tb_img_m'] ) : ?><source media="(max-width:640px)" srcset="<?php echo esc_url( wp_get_attachment_image_url( $hd['tb_img_m'], 'full' ) ); ?>"><?php endif; ?>
+				<img src="<?php echo esc_url( wp_get_attachment_image_url( $hd['tb_img'], 'full' ) ); ?>" alt="<?php echo esc_attr( $hd['tb_text'] ); ?>">
+			</picture>
+		<?php else : ?>
 			<span class="topbar__inner container">
-				<span class="topbar__pill">Gạch mới giá kho</span>
-				<span class="topbar__text"><?php echo esc_html( fhb_opt( 'topbar_text', 'GẠCH XẢ KHO – SALE ĐẾN 50%' ) ); ?></span>
-				<span class="topbar__btn"><?php echo esc_html( fhb_opt( 'topbar_btn', 'Xem ngay' ) ); ?> ›</span>
-				<span class="topbar__pill">Sẵn hàng giao ngay</span>
+				<?php if ( $hd['tb_pill_l'] ) : ?><span class="topbar__pill"><?php echo esc_html( $hd['tb_pill_l'] ); ?></span><?php endif; ?>
+				<span class="topbar__text"><?php echo esc_html( $hd['tb_text'] ); ?></span>
+				<?php if ( $hd['tb_btn'] ) : ?><span class="topbar__btn"><?php echo esc_html( $hd['tb_btn'] ); ?> ›</span><?php endif; ?>
+				<?php if ( $hd['tb_pill_r'] ) : ?><span class="topbar__pill"><?php echo esc_html( $hd['tb_pill_r'] ); ?></span><?php endif; ?>
 			</span>
 		<?php endif; ?>
-	</a>
+	</<?php echo $tb_tag; ?>>
 <?php endif; ?>
 
 <header class="site-header" id="top">
@@ -34,17 +40,20 @@
 		</div>
 		<form class="hsearch" role="search" action="<?php echo esc_url( home_url( '/' ) ); ?>" method="get">
 			<?php echo fhb_icon( 'search' ); ?>
-			<input type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="Tìm gạch, thiết bị vệ sinh chính hãng…" aria-label="Tìm kiếm">
-			<?php if ( class_exists( 'WooCommerce' ) ) : ?><input type="hidden" name="post_type" value="product"><?php endif; ?>
-			<button type="submit">Tìm kiếm</button>
+			<input type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php echo esc_attr( $hd['search_ph'] ); ?>" aria-label="Tìm kiếm">
+			<?php if ( class_exists( 'WooCommerce' ) && 'product' === $hd['search_scope'] ) : ?><input type="hidden" name="post_type" value="product"><?php endif; ?>
+			<?php if ( $hd['search_btn'] ) : ?><button type="submit"><?php echo esc_html( $hd['search_btn'] ); ?></button><?php endif; ?>
 		</form>
-		<a class="hotline" href="<?php echo esc_attr( fhb_tel( fhb_opt( 'hotline', '0900000000' ) ) ); ?>">
+		<?php if ( $hd['hl_show'] && $hd['hl_number'] ) : ?>
+		<a class="hotline" href="<?php echo esc_attr( fhb_tel( $hd['hl_number'] ) ); ?>">
 			<?php echo fhb_icon( 'phone', 24 ); ?>
-			<span><b><?php echo esc_html( fhb_opt( 'hotline', '0900.000.000' ) ); ?></b><small><?php echo esc_html( fhb_opt( 'hotline_time', '(8:00-22:00)' ) ); ?></small></span>
+			<span><b><?php echo esc_html( $hd['hl_number'] ); ?></b><?php if ( $hd['hl_sub'] ) : ?><small><?php echo esc_html( $hd['hl_sub'] ); ?></small><?php endif; ?></span>
 		</a>
+		<?php endif; ?>
 		<?php if ( class_exists( 'WooCommerce' ) ) : ?>
-			<a class="hbtn hbtn-wish" href="<?php echo esc_url( fhb_wishlist_url() ); ?>"><span>Yêu thích</span><?php echo fhb_icon( 'heart', 18 ); ?><span class="wish-count" data-wish-count hidden>0</span></a>
-			<a class="hbtn hbtn-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>"><span>Giỏ hàng</span><?php echo fhb_icon( 'cart', 18 ); ?><span class="cart-count"><?php echo WC()->cart ? (int) WC()->cart->get_cart_contents_count() : 0; ?></span></a>
+			<?php if ( $hd['acc_show'] ) : ?><a class="hbtn hbtn-account" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><span><?php echo esc_html( $hd['acc_label'] ); ?></span><?php echo fhb_icon( 'user', 18 ); ?></a><?php endif; ?>
+			<?php if ( $hd['wish_show'] ) : ?><a class="hbtn hbtn-wish" href="<?php echo esc_url( fhb_wishlist_url() ); ?>"><span><?php echo esc_html( $hd['wish_label'] ); ?></span><?php echo fhb_icon( 'heart', 18 ); ?><span class="wish-count" data-wish-count hidden>0</span></a><?php endif; ?>
+			<a class="hbtn hbtn-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>"><span><?php echo esc_html( $hd['cart_label'] ); ?></span><?php echo fhb_icon( 'cart', 18 ); ?><span class="cart-count"><?php echo WC()->cart ? (int) WC()->cart->get_cart_contents_count() : 0; ?></span></a>
 		<?php endif; ?>
 	</div>
 	<nav class="container header-nav" aria-label="Menu chính">
@@ -59,7 +68,7 @@
 				'depth'          => 1,
 			) );
 			?>
-			<a class="showroom-btn" href="<?php echo esc_url( fhb_showroom_url() ); ?>"><b><?php echo esc_html( fhb_opt( 'showroom_label', 'Showroom Hòa Bình' ) ); ?></b><small><?php echo esc_html( trim( fhb_opt( 'address_time', '8:00 - 21:00' ), '()' ) ); ?></small></a>
+			<?php if ( $hd['sr_show'] ) : ?><a class="showroom-btn" href="<?php echo esc_url( $hd['sr_link'] ? $hd['sr_link'] : fhb_showroom_url() ); ?>"><b><?php echo esc_html( $hd['sr_title'] ); ?></b><?php if ( $hd['sr_sub'] ) : ?><small><?php echo esc_html( $hd['sr_sub'] ); ?></small><?php endif; ?></a><?php endif; ?>
 		</div>
 	</nav>
 </header>
@@ -74,7 +83,7 @@
 		wp_nav_menu( array( 'theme_location' => 'secondary', 'container' => false, 'menu_class' => 'mnav__menu', 'fallback_cb' => false ) );
 		?>
 		<?php if ( class_exists( 'WooCommerce' ) ) : ?><a class="mnav__acc" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><?php echo fhb_icon( 'user', 18 ); ?> Tài khoản</a><?php endif; ?>
-		<a class="btn btn-primary btn-block" href="<?php echo esc_attr( fhb_tel( fhb_opt( 'hotline', '' ) ) ); ?>"><?php echo fhb_icon( 'phone' ); ?> <?php echo esc_html( fhb_opt( 'hotline', '' ) ); ?></a>
+		<?php if ( $hd['hl_number'] ) : ?><a class="btn btn-primary btn-block" href="<?php echo esc_attr( fhb_tel( $hd['hl_number'] ) ); ?>"><?php echo fhb_icon( 'phone' ); ?> <?php echo esc_html( $hd['hl_number'] ); ?></a><?php endif; ?>
 	</div>
 </div>
 
