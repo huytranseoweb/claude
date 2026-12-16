@@ -1,57 +1,11 @@
 <?php defined( 'ABSPATH' ) || exit; ?>
 </main>
 
-<footer class="site-footer">
-	<div class="footer-top">
-		<div class="container footer-top__grid">
-			<div class="footer-feedback">
-				<h3><?php echo esc_html( fhb_opt( 'feedback_title', get_bloginfo( 'name' ) . ' luôn lắng nghe bạn!' ) ); ?></h3>
-				<p><?php echo esc_html( fhb_opt( 'feedback_desc', 'Chúng tôi trân trọng mọi ý kiến đóng góp từ Quý khách để không ngừng hoàn thiện sản phẩm và dịch vụ.' ) ); ?></p>
-				<a href="#" class="btn btn-white" data-modal="modal-feedback">Đóng góp ý kiến <?php echo fhb_icon( 'chev-r', 16 ); ?></a>
-			</div>
-			<div class="footer-contact">
-				<div class="fc-item"><?php echo fhb_icon( 'phone', 30 ); ?><div><small>Số điện thoại</small><a href="<?php echo esc_attr( fhb_tel( fhb_opt( 'hotline', '' ) ) ); ?>"><b><?php echo esc_html( fhb_opt( 'hotline', '' ) ); ?></b></a><span><?php echo esc_html( fhb_opt( 'hotline_time', '' ) ); ?></span></div></div>
-				<div class="fc-item"><?php echo fhb_icon( 'pin', 30 ); ?><div><small>Địa chỉ</small><b><?php echo esc_html( fhb_opt( 'address', '' ) ); ?></b><span><?php echo esc_html( fhb_opt( 'address_time', '' ) ); ?></span></div></div>
-			</div>
-			<div class="footer-social">
-				<?php
-				$zalo = fhb_opt( 'zalo' );
-				$soc  = array(
-					'zalo'      => $zalo ? ( preg_match( '/^https?:/', $zalo ) ? $zalo : 'https://zalo.me/' . preg_replace( '/\D/', '', $zalo ) ) : '',
-					'facebook'  => fhb_opt( 'facebook' ),
-					'youtube'   => fhb_opt( 'youtube' ),
-					'tiktok'    => fhb_opt( 'tiktok' ),
-					'instagram' => fhb_opt( 'instagram' ),
-				);
-				foreach ( $soc as $k => $u ) {
-					if ( $u ) {
-						echo '<a href="' . esc_url( $u ) . '" target="_blank" rel="noopener" aria-label="' . esc_attr( ucfirst( $k ) ) . '">' . ( 'zalo' === $k ? '<span class="zalo-txt">Zalo</span>' : fhb_icon( $k, 26 ) ) . '</a>';
-					}
-				}
-				?>
-			</div>
-		</div>
-	</div>
-	<div class="container footer-menus">
-		<?php for ( $i = 1; $i <= 4; $i++ ) :
-			$loc = 'footer_' . $i;
-			if ( ! has_nav_menu( $loc ) ) { continue; }
-			$locs = get_nav_menu_locations();
-			$m    = wp_get_nav_menu_object( $locs[ $loc ] );
-			?>
-			<div class="footer-col">
-				<?php if ( 4 !== $i ) : ?><h4><?php echo esc_html( $m ? $m->name : '' ); ?></h4><?php endif; ?>
-				<?php wp_nav_menu( array( 'theme_location' => $loc, 'container' => false, 'menu_class' => 'footer-menu' . ( 4 === $i ? ' footer-menu--heads' : '' ), 'depth' => 1 ) ); ?>
-			</div>
-		<?php endfor; ?>
-	</div>
-	<div class="container footer-bottom">
-		<div class="footer-copy"><?php echo wp_kses_post( nl2br( fhb_opt( 'company_info', '© ' . date( 'Y' ) . ' ' . get_bloginfo( 'name' ) ) ) ); ?></div>
-		<?php $cert = fhb_opt( 'cert_image' ); if ( $cert ) : ?>
-			<a class="footer-cert" href="<?php echo esc_url( fhb_opt( 'cert_link', '#' ) ); ?>" target="_blank" rel="noopener"><?php echo fhb_img( $cert, 'medium', 'Chứng nhận' ); ?></a>
-		<?php endif; ?>
-	</div>
-</footer>
+<?php
+$zalo = fhb_opt( 'zalo' );
+$soc  = array( 'zalo' => $zalo ? ( preg_match( '/^https?:/', $zalo ) ? $zalo : 'https://zalo.me/' . preg_replace( '/\D/', '', $zalo ) ) : '' );
+fhb_render_footer();
+?>
 
 <nav class="mbar" aria-label="Thanh công cụ">
 	<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo fhb_icon( 'building', 22 ); ?><span>Trang chủ</span></a>

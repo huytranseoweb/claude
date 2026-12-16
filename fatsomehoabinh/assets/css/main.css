@@ -1236,3 +1236,18 @@ form.cart .single_add_to_cart_button{order:4}
 @media (max-width:640px){.about-awards .wp-block-gallery,.about-awards .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}.about-awards .wp-block-gallery>figure{padding:6px}}
 .about-philo__text ol{padding-left:22px}
 .about-philo__text ol li::marker,.entry-content ol>li::marker,.timeline li::marker{font-weight:700;color:var(--text)}
+/* v1.5 – Footer chỉnh được trong admin */
+.footer-top{background:var(--ft-bg,var(--dark));color:var(--ft-text,#fff)}
+.footer-top .fc-item a,.footer-top .fc-item b{color:var(--ft-text,#fff)}
+.footer-top .footer-social a{color:var(--ft-text,#fff);border-color:var(--ft-text,#fff)}
+.footer-top .footer-social a:hover{background:var(--ft-text,#fff);color:var(--ft-bg,var(--dark))}
+.footer-top__grid.no-fb{grid-template-columns:1fr auto}
+.footer-mid,.footer-bot{background:var(--fb-bg,#fff);color:var(--fb-text,#3d4657)}
+.footer-menus{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))}
+.footer-col h4{color:var(--fb-text,#1d2433)}
+.footer-menu a,.footer-menu span{display:block;padding:5px 0;color:var(--fb-text,#3d4657)}
+.footer-menu--heads a{color:var(--fb-text,#1d2433)}
+.footer-menu a:hover{color:var(--primary)}
+.footer-cert{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.footer-cert small{font-weight:600;font-size:13px}
+@media (max-width:900px){.footer-menus{grid-template-columns:1fr 1fr}.footer-top__grid.no-fb{grid-template-columns:1fr}.footer-cert{align-items:flex-start}}
