@@ -1223,3 +1223,16 @@ form.cart .single_add_to_cart_button{order:4}
 .logo .custom-logo{max-height:64px;width:auto}
 .notfound .custom-logo{max-height:80px}
 @media (max-width:900px){.logo .custom-logo{max-height:44px}}
+
+/* v1.4.1 – Feedback: ảnh giải thưởng tự co theo khung, nhiều chứng nhận; số thứ tự in đậm */
+.about-awards .wp-block-gallery,.about-awards .gallery{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px!important;align-items:stretch}
+.about-awards .wp-block-gallery>figure,.about-awards .gallery .gallery-item{margin:0!important;width:auto!important;max-width:none!important;flex:none!important;display:flex!important;flex-direction:column;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:var(--shadow);transition:.2s}
+.about-awards .wp-block-gallery>figure:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(16,42,80,.14)}
+.about-awards .wp-block-gallery>figure a,.about-awards .gallery .gallery-icon a{display:block;cursor:zoom-in}
+.about-awards .wp-block-gallery>figure img,.about-awards .gallery img{width:100%!important;height:auto!important;aspect-ratio:4/3;object-fit:contain!important;background:#f6f8fb;border-radius:6px;max-width:100%!important}
+.about-awards .wp-block-gallery figcaption,.about-awards .gallery-caption{position:static!important;background:none!important;color:var(--text)!important;font-size:13.5px;text-align:center;padding:8px 4px 0!important;margin:0!important;max-height:none!important;overflow:visible!important}
+.about-awards .wp-block-gallery>figure::before,.about-awards .wp-block-gallery>figure figcaption::before{display:none!important}
+@media (max-width:1100px){.about-awards .wp-block-gallery,.about-awards .gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.about-awards .wp-block-gallery,.about-awards .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}.about-awards .wp-block-gallery>figure{padding:6px}}
+.about-philo__text ol{padding-left:22px}
+.about-philo__text ol li::marker,.entry-content ol>li::marker,.timeline li::marker{font-weight:700;color:var(--text)}

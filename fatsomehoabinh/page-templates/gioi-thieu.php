@@ -44,15 +44,15 @@ $lines = function ( $t ) {
 	<?php endif; ?>
 
 	<section class="about-vm">
-		<div class="about-vm__item"<?php echo $bg( 'about_vision_image' ); // phpcs:ignore ?>><h2>Tầm nhìn</h2><p><?php echo esc_html( $f( 'about_vision' ) ); ?></p></div>
-		<div class="about-vm__item"<?php echo $bg( 'about_mission_image' ); // phpcs:ignore ?>><h2>Sứ mệnh</h2><p><?php echo esc_html( $f( 'about_mission' ) ); ?></p></div>
+		<div class="about-vm__item"<?php echo $bg( 'about_vision_image' ); // phpcs:ignore ?>><h2>Tầm nhìn</h2><?php echo wp_kses_post( wpautop( esc_html( $f( 'about_vision' ) ) ) ); ?></div>
+		<div class="about-vm__item"<?php echo $bg( 'about_mission_image' ); // phpcs:ignore ?>><h2>Sứ mệnh</h2><?php echo wp_kses_post( wpautop( esc_html( $f( 'about_mission' ) ) ) ); ?></div>
 	</section>
 
 	<section class="about-philo">
 		<div class="about-philo__img"<?php echo $bg( 'about_philo_image' ); // phpcs:ignore ?>></div>
 		<div class="about-philo__text">
 			<h2>Triết lí kinh doanh</h2>
-			<p><?php echo esc_html( $f( 'about_philo' ) ); ?></p>
+			<?php echo wp_kses_post( wpautop( esc_html( $f( 'about_philo' ) ) ) ); ?>
 			<?php $vals = $lines( $f( 'about_values' ) ); if ( $vals ) : ?>
 				<h2>Giá trị cốt lõi</h2>
 				<ol><?php foreach ( $vals as $v ) : ?><li><b><?php echo esc_html( $v[0] ); ?>:</b> <?php echo esc_html( isset( $v[1] ) ? $v[1] : '' ); ?></li><?php endforeach; ?></ol>

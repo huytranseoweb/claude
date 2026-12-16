@@ -317,6 +317,27 @@
 		});
 	});
 
+	/* ---------- Ảnh trong thư viện (Giải thưởng, Công trình…) bấm để phóng to ---------- */
+	$$('.about-awards .wp-block-gallery, .about-awards .gallery, .install-gallery .wp-block-gallery, .install-gallery .gallery').forEach(function (g) {
+		g.setAttribute('data-lightbox-group', '');
+		$$('img', g).forEach(function (img) {
+			var a = img.closest('a');
+			var full = img.getAttribute('src').replace(/-\d+x\d+(\.[a-z]+)$/i, '$1');
+			var set = (img.getAttribute('srcset') || '').split(',').map(function (x) { return x.trim().split(' '); });
+			if (set.length && set[0][0]) {
+				set.sort(function (x, y) { return parseInt(y[1], 10) - parseInt(x[1], 10); });
+				full = set[0][0];
+			}
+			if (!a) {
+				a = document.createElement('a');
+				img.parentNode.insertBefore(a, img);
+				a.appendChild(img);
+			}
+			a.href = full;
+			a.setAttribute('data-lightbox', '');
+		});
+	});
+
 	/* ---------- Lightbox ảnh sản phẩm ---------- */
 	var lb = document.querySelector('[data-lightbox-box]');
 	if (lb) {
