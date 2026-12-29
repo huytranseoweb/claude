@@ -98,6 +98,22 @@ function fhb_filter_attribute_groups() {
 	usort( $atts, function ( $x, $y ) {
 		return (int) $x->attribute_id - (int) $y->attribute_id;
 	} );
+	// Thứ tự nhóm lọc theo khai báo của nhóm sản phẩm (Gạch/TBVS/Sơn).
+	$grp = function_exists( 'fhb_product_group' ) ? fhb_product_group( $ids[0] ) : '';
+	if ( $grp && ! is_search() ) {
+		$rank = array();
+		foreach ( fhb_schema()[ $grp ]['attrs'] as $x ) {
+			$rank[ $x[0] ] = isset( $rank[ $x[0] ] ) ? $rank[ $x[0] ] : count( $rank );
+		}
+		if ( 'son' === $grp ) {
+			$rank['dung-tich'] = 3.5;
+		}
+		usort( $atts, function ( $x, $y ) use ( $rank ) {
+			$a = isset( $rank[ $x->attribute_name ] ) ? $rank[ $x->attribute_name ] : 99;
+			$b = isset( $rank[ $y->attribute_name ] ) ? $rank[ $y->attribute_name ] : 99;
+			return $a <=> $b;
+		} );
+	}
 	// Cấu hình bộ lọc theo danh mục (Sản phẩm → Danh mục → "Bộ lọc hiển thị"); không có thì tự động theo bản định nghĩa.
 	$conf   = is_product_taxonomy() && 'product_cat' === get_queried_object()->taxonomy ? fhb_cat_filter_slugs( get_queried_object() ) : null;
 	$schema = function_exists( 'fhb_schema_attributes' ) ? fhb_schema_attributes() : array();
@@ -119,6 +135,12 @@ function fhb_filter_attribute_groups() {
 			foreach ( $terms as $t ) {
 				$uniq[ $t->term_id ] = $t;
 			}
+			// Giá trị bắt đầu bằng số (dung tích, kích thước) xếp theo số.
+			usort( $uniq, function ( $x, $y ) {
+				$m = (float) str_replace( ',', '.', $x->name );
+				$n = (float) str_replace( ',', '.', $y->name );
+				return $m === $n ? strnatcasecmp( $x->name, $y->name ) : $m <=> $n;
+			} );
 			$out[ $tax ] = array( $a->attribute_label, array_values( $uniq ), $a->attribute_name );
 		}
 	}

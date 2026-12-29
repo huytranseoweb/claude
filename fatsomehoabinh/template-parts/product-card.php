@@ -18,6 +18,10 @@ $is_tile = ! empty( $args['class'] ) && false !== strpos( $args['class'], 'p-car
 if ( ! $badge && ! empty( $args['auto_badge'] ) ) {
 	$badge = $disc >= 25 ? 'soc' : 'hot';
 }
+if ( function_exists( 'fhb_product_group' ) && 'son' === fhb_product_group( $pid ) ) {
+	$args['class'] = trim( ( isset( $args['class'] ) ? $args['class'] : '' ) . ' p-card--contain' );
+}
+$is_contain = ! empty( $args['class'] ) && false !== strpos( $args['class'], 'p-card--contain' );
 $labels  = array( 'hot' => array( 'Sản phẩm', 'HOT' ), 'soc' => array( 'Giảm', 'SỐC' ), 'new' => array( 'Hàng', 'MỚI' ) );
 $can_buy = empty( $args['no_cart'] ) && $product->is_purchasable() && $product->is_in_stock() && $product->is_type( 'simple' );
 $stock   = ( $is_tile && $product->managing_stock() && $product->get_stock_quantity() > 0 ) ? $product->get_stock_quantity() : 0;
@@ -27,7 +31,7 @@ $wish_b  = '<button type="button" class="p-card__wish" data-wish="' . (int) $pid
 ?>
 <div class="p-card<?php echo ! empty( $args['class'] ) ? ' ' . esc_attr( $args['class'] ) : ''; ?>">
 	<a class="p-card__img" href="<?php echo esc_url( $link ); ?>">
-		<?php echo $product->get_image( $is_tile ? 'woocommerce_single' : 'woocommerce_thumbnail', array( 'loading' => 'lazy' ) ); // phpcs:ignore ?>
+		<?php echo $product->get_image( ( $is_tile || $is_contain ) ? 'woocommerce_single' : 'woocommerce_thumbnail', array( 'loading' => 'lazy' ) ); // phpcs:ignore ?>
 		<?php if ( $disc > 0 && empty( $args['no_flag'] ) ) : ?><span class="p-card__flag">-<?php echo (int) $disc; ?>%</span><?php endif; ?>
 	</a>
 	<?php if ( $stock || $origin ) : ?>

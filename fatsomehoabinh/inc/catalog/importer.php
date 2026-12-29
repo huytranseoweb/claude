@@ -32,7 +32,7 @@ function fhb_sheet_rows( $url, $sheet, $range = 'A4:CZ3000' ) {
 	$fh = fopen( 'php://temp', 'r+' );
 	fwrite( $fh, $body );
 	rewind( $fh );
-	$head = fgetcsv( $fh );
+	$head = fgetcsv( $fh, 0, ',', '"', '' );
 	$rows = array();
 	if ( ! $head ) {
 		return $rows;
@@ -40,7 +40,7 @@ function fhb_sheet_rows( $url, $sheet, $range = 'A4:CZ3000' ) {
 	$head = array_map( function ( $h ) {
 		return trim( preg_replace( '/\s+/u', ' ', $h ) );
 	}, $head );
-	while ( ( $r = fgetcsv( $fh ) ) !== false ) {
+	while ( ( $r = fgetcsv( $fh, 0, ',', '"', '' ) ) !== false ) {
 		if ( ! array_filter( $r, function ( $c ) { return '' !== trim( $c ); } ) ) {
 			continue;
 		}
@@ -685,7 +685,11 @@ function fhb_import_page() {
 	(function ($) {
 		var log = $('#fhb-log'), bar = $('.fhb-progress'), busy = false;
 		function out(t) { log.append(t + '\n'); log.scrollTop(log[0].scrollHeight); }
-		function post(data) { data.action = 'fhb_import'; data._ajax_nonce = '<?php echo esc_js( $nonce ); ?>'; return $.post(ajaxurl, data); }
+		function post(data) { data.action = 'fhb_import'; data._ajax_nonce = '<?php echo esc_js( $nonce ); ?>'; 
+			// Tự thử lại tối đa 3 lần khi máy chủ/mạng chập chờn (nhập theo SKU nên chạy lại không bị trùng).
+			var d = $.Deferred(), n = 0;
+			(function go() { $.post(ajaxurl, data).done(d.resolve).fail(function (x) { if (++n < 4 && x.status !== 403) { out('… mất kết nối, thử lại lần ' + n); setTimeout(go, 6000 * n); } else { d.reject(x); } }); })();
+			return d.promise(); }
 		$('[data-run]').on('click', function () {
 			if (busy) return;
 			var run = $(this).data('run'), dry = $(this).data('dry'), group = $('#fhb-group').val(), images = $('#fhb-images').is(':checked') ? 1 : 0;
@@ -767,7 +771,7 @@ add_action( 'wp_ajax_fhb_import', function () {
 				$units[] = array( 'simple', '', $r );
 			}
 		}
-		$job = 'fhb_imp_' . wp_generate_password( 8, false );
+		$job = 'fhb_imp_' . strtolower( wp_generate_password( 10, false ) );
 		set_transient( $job, array( 'group' => $group, 'dry' => $dry, 'images' => ! empty( $_POST['images'] ), 'units' => $units ), HOUR_IN_SECONDS ); // phpcs:ignore
 		wp_send_json_success( array( 'job' => $job, 'total' => count( $units ), 'log' => array( 'Đọc được ' . count( $rows ) . ' dòng → ' . count( $units ) . ( 'son' === $group ? ' sản phẩm (gộp theo Mã dòng cha).' : ' sản phẩm.' ) ) ) );
 	}
@@ -803,6 +807,13 @@ add_action( 'wp_ajax_fhb_import', function () {
 
 /** Sau khi nhập: làm mới bộ đếm & bảng tra cứu của WooCommerce, thêm menu Sơn nếu cần. */
 function fhb_after_import( $group ) {
+	foreach ( array( 'dung-tich' => 'Dung tích', 'kich-thuoc' => 'Kích thước' ) as $slug => $label ) {
+		$aid = wc_attribute_taxonomy_id_by_name( $slug );
+		$att = $aid ? wc_get_attribute( $aid ) : null;
+		if ( $att && 'name_num' !== $att->order_by ) {
+			wc_update_attribute( $aid, array( 'name' => $label, 'slug' => $slug, 'type' => 'select', 'order_by' => 'name_num', 'has_archives' => false ) );
+		}
+	}
 	delete_transient( 'wc_attribute_taxonomies' );
 	wc_delete_product_transients();
 	if ( function_exists( 'wc_update_product_lookup_tables_is_running' ) && ! wc_update_product_lookup_tables_is_running() ) {
@@ -811,7 +822,7 @@ function fhb_after_import( $group ) {
 	if ( 'son' === $group ) {
 		fhb_ensure_paint_menu();
 	}
-	_wc_term_recount( get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) ), get_taxonomy( 'product_cat' ), true, false );
+	_wc_term_recount( get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'fields' => 'id=>parent' ) ), get_taxonomy( 'product_cat' ), true, false );
 }
 
 /** Thêm mục "Sơn" (mega menu dạng cột chữ) vào Menu chính, trước mục "Thương hiệu". */

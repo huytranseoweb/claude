@@ -456,23 +456,35 @@
 				JSON.parse(form.dataset.product_variations || '[]').forEach(function (v) {
 					var slug = '';
 					for (var k in v.attributes) { if (k.indexOf('dung-tich') > -1) slug = v.attributes[k]; }
-					var m = /^(\d+)(?:-(\d+))?-(l|kg)$/i.exec(slug);
-					if (m && v.is_purchasable && v.is_in_stock) sizes.push({ q: parseFloat(m[1] + '.' + (m[2] || 0)), price: v.display_price, label: m[1] + (m[2] ? ',' + m[2] : '') + ' ' + (m[3].toLowerCase() === 'l' ? 'L' : 'kg') });
+					// Đọc theo tên hiển thị ("2,5 L") vì mã của dung tích lẻ bị mất dấu phẩy ("25-l").
+					var opt = $$('.variations select option', form).filter(function (o) { return o.value === slug; })[0];
+					var m = /^(\d+)(?:[,.](\d+))?\s*(l|kg)$/i.exec(opt ? opt.textContent.trim() : '');
+					if (m && v.is_purchasable && v.is_in_stock) sizes.push({ color: (/Màu:\s*([^·<]+)/.exec(v.variation_description || '') || ['', ''])[1].trim(), q: parseFloat(m[1] + '.' + (m[2] || 0)), price: v.display_price, label: m[1] + (m[2] ? ',' + m[2] : '') + ' ' + (m[3].toLowerCase() === 'l' ? 'L' : 'kg') });
 				});
 			} catch (e) {}
 			sizes.sort(function (a, b) { return b.q - a.q; });
 		}
+		// Tổ hợp rẻ nhất đủ lượng sơn, chỉ ghép các dung tích cùng loại màu.
+		var best = function (list, need) {
+			var win = null;
+			(function walk(i, rest, pick, cost) {
+				if (win && cost >= win.cost) return;
+				if (rest <= 0.0001) { win = { pick: pick, cost: cost }; return; }
+				if (i >= list.length) return;
+				var max = Math.ceil(rest / list[i].q - 0.0001), min = i === list.length - 1 ? max : Math.max(0, max - 6);
+				for (var n = max; n >= min; n--) walk(i + 1, rest - n * list[i].q, n ? pick.concat([[n, list[i]]]) : pick, cost + n * list[i].price);
+			})(0, need, [], 0);
+			return win;
+		};
 		var suggest = function (need) {
-			if (!sizes.length) return '';
-			var rest = need, pick = [];
-			sizes.forEach(function (s, i) {
-				var isLast = i === sizes.length - 1;
-				var n = isLast ? Math.ceil(rest / s.q) : Math.floor(rest / s.q);
-				if (n > 0) { pick.push([n, s]); rest -= n * s.q; }
+			var groups = {}, html = '';
+			sizes.forEach(function (s) { (groups[s.color] = groups[s.color] || []).push(s); });
+			// Mỗi loại màu một gợi ý, vì màu pha máy và màu trắng không thay thế cho nhau.
+			Object.keys(groups).forEach(function (k) {
+				var r = best(groups[k], need);
+				if (r) html += '<br>Gợi ý mua' + (k ? ' (' + k + ')' : '') + ': <b>' + r.pick.map(function (p) { return p[0] + ' × ' + p[1].label; }).join(' + ') + '</b> · Tạm tính <b>' + fmt(r.cost) + '</b>';
 			});
-			if (rest > 0.0001) { var smallFit = sizes.slice().reverse().filter(function (s) { return s.q >= rest; })[0]; if (smallFit) pick.push([1, smallFit]); }
-			var cost = 0, txt = pick.map(function (p) { cost += p[0] * p[1].price; return p[0] + ' × ' + p[1].label; }).join(' + ');
-			return '<br>Gợi ý mua: <b>' + txt + '</b>' + (cost ? ' · Tạm tính <b>' + fmt(cost) + '</b>' : '');
+			return html;
 		};
 		var run = function () {
 			var a = parseFloat(area.value || 0), l = parseInt(layers.value || 1, 10);
@@ -481,5 +493,13 @@
 			out.innerHTML = 'Cần khoảng <b>' + need.toFixed(1).replace('.', ',') + ' ' + unit + '</b> cho ' + a + ' m² × ' + l + ' lớp (theo độ phủ lý thuyết ' + String(cov).replace('.', ',') + ' m²/' + unit + '/lớp).' + suggest(need);
 		};
 		area.addEventListener('input', run); layers.addEventListener('input', run);
+	});
+
+	/* ---------- Mua ngay với sản phẩm nhiều dung tích: chưa chọn thì nhắc chọn ---------- */
+	$$('form.variations_form .btn-buy').forEach(function (b) {
+		b.addEventListener('click', function (e) {
+			var f = b.closest('form'), v = f.querySelector('input.variation_id');
+			if (!v || !+v.value) { e.preventDefault(); f.querySelector('.single_add_to_cart_button').click(); }
+		});
 	});
 })();

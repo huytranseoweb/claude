@@ -23,7 +23,7 @@ if ( $current ) {
 		$all_link   = $current;
 	}
 }
-$subcats = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $sub_parent, 'hide_empty' => false, 'exclude' => $exclude, 'orderby' => 'menu_order' ) );
+$subcats = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $sub_parent, 'hide_empty' => true, 'exclude' => $exclude, 'orderby' => 'menu_order' ) );
 
 // Khối ưu đãi đầu trang: tự động (ẩn với nhánh gạch, trừ Gạch xả kho) hoặc theo cài đặt danh mục.
 $hero_mode = $is_cat && function_exists( 'get_field' ) ? get_field( 'cat_hero', $current ) : '';

@@ -190,7 +190,7 @@ function fhb_product_group( $pid ) {
 function fhb_ensure_attribute( $slug, $label ) {
 	$tax = wc_attribute_taxonomy_name( $slug );
 	if ( ! wc_attribute_taxonomy_id_by_name( $slug ) ) {
-		$r = wc_create_attribute( array( 'name' => $label, 'slug' => $slug, 'type' => 'select', 'order_by' => 'name', 'has_archives' => false ) );
+		$r = wc_create_attribute( array( 'name' => $label, 'slug' => $slug, 'type' => 'select', 'order_by' => in_array( $slug, array( 'dung-tich', 'kich-thuoc' ), true ) ? 'name_num' : 'name', 'has_archives' => false ) );
 		if ( is_wp_error( $r ) ) {
 			return '';
 		}
@@ -222,6 +222,9 @@ function fhb_ensure_term( $name, $tax, $parent = 0 ) {
 			return (int) $r->get_error_data();
 		}
 		return 0;
+	}
+	if ( 'product_cat' === $tax ) {
+		update_term_meta( $r['term_id'], 'order', 100 ); // Danh mục mới xếp sau danh mục đã có.
 	}
 	return (int) $r['term_id'];
 }

@@ -47,7 +47,7 @@ $check   = '<i class="fbox"><svg viewBox="0 0 24 24" width="14" height="14" fill
 	if ( $root && $root->parent && ! get_term_children( $root->term_id, 'product_cat' ) ) {
 		$root = get_term( $root->parent, 'product_cat' );
 	}
-	$fcats = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $root ? $root->term_id : 0, 'hide_empty' => false, 'exclude' => array( (int) get_option( 'default_product_cat' ) ), 'orderby' => 'menu_order' ) );
+	$fcats = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $root ? $root->term_id : 0, 'hide_empty' => true, 'exclude' => array( (int) get_option( 'default_product_cat' ) ), 'orderby' => 'menu_order' ) );
 	if ( $fcats && ! is_wp_error( $fcats ) ) :
 		$qs = fhb_filter_encode( array_intersect_key( $st, array_flip( array( 'orderby', 'showroom' ) ) ) );
 		?>

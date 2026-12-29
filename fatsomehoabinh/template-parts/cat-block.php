@@ -9,7 +9,7 @@ if ( ! $parent || is_wp_error( $parent ) ) {
 	return;
 }
 $style = (int) $args['style'];
-$tabs  = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $parent->term_id, 'hide_empty' => false, 'number' => 5, 'orderby' => 'menu_order' ) );
+$tabs  = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $parent->term_id, 'hide_empty' => true, 'number' => 5, 'orderby' => 'menu_order' ) );
 if ( ! $tabs ) {
 	$tabs = array( $parent );
 }
@@ -40,7 +40,7 @@ $uid = 'cb' . $parent->term_id;
 						'tax_query'      => array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $t->term_id ) ),
 						'fields'         => 'ids',
 					) );
-					$subs   = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $t->term_id, 'hide_empty' => false, 'number' => 8 ) );
+					$subs   = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $t->term_id, 'hide_empty' => true, 'number' => 8 ) );
 					$brands = ( $q->posts && taxonomy_exists( 'product_brand' ) ) ? wp_get_object_terms( $q->posts, 'product_brand' ) : array();
 					$tlink  = get_term_link( $t );
 					?>

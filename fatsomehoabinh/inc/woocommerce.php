@@ -98,7 +98,9 @@ function fhb_single_meta() {
 // Thêm nút "Mua ngay" cạnh nút thêm vào giỏ.
 add_action( 'woocommerce_after_add_to_cart_button', function () {
 	global $product;
-	if ( $product && $product->is_type( 'simple' ) ) {
+	if ( $product && $product->is_type( 'variable' ) ) {
+		echo '<button type="submit" formaction="' . esc_url( add_query_arg( 'fhb_buy_now', 1, get_permalink( $product->get_id() ) ) ) . '" class="btn btn-primary btn-buy">Mua ngay</button>';
+	} elseif ( $product && $product->is_type( 'simple' ) ) {
 		echo '<button type="submit" name="add-to-cart" value="' . (int) $product->get_id() . '" formaction="' . esc_url( add_query_arg( 'fhb_buy_now', 1, get_permalink( $product->get_id() ) ) ) . '" class="btn btn-primary btn-buy">Mua ngay</button>';
 	}
 } );
