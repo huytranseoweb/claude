@@ -9,6 +9,7 @@ $groups = array(
 	'tbvs' => 'Thiết bị vệ sinh',
 	'bep'  => 'Thiết bị bếp & gia dụng',
 	'gach' => 'Gạch ốp lát',
+	'son'  => 'Sơn',
 );
 $data = array();
 foreach ( $groups as $k => $label ) {

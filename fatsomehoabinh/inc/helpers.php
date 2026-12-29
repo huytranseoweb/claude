@@ -194,7 +194,8 @@ function fhb_price_block( $product, $show_unit = true ) {
 	if ( '' === $price || null === $price ) {
 		echo '<span class="p-price__now">Liên hệ</span>';
 	} else {
-		echo '<span class="p-price__now">' . wc_price( wc_get_price_to_display( $product ) ) . ( $unit ? '<small>/' . esc_html( $unit ) . '</small>' : '' ) . '</span>';
+		$from = $product->is_type( 'variable' ) && (float) $product->get_variation_price( 'min', true ) !== (float) $product->get_variation_price( 'max', true );
+		echo '<span class="p-price__now">' . ( $from ? '<small class="p-price__from">Từ </small>' : '' ) . wc_price( $product->is_type( 'variable' ) ? $product->get_variation_price( 'min', true ) : wc_get_price_to_display( $product ) ) . ( $unit ? '<small>/' . esc_html( $unit ) . '</small>' : '' ) . '</span>';
 		$d = fhb_discount( $product );
 		if ( $d > 0 && ! $product->is_type( 'variable' ) ) {
 			echo '<span class="p-price__old"><del>' . wc_price( wc_get_price_to_display( $product, array( 'price' => $product->get_regular_price() ) ) ) . '</del> <b>-' . (int) $d . '%</b></span>';

@@ -150,6 +150,16 @@ function fhb_single_specs() {
 			}
 		}
 	}
+	if ( function_exists( 'fhb_spec_rows' ) ) {
+		foreach ( fhb_spec_rows( $product->get_id() ) as $sr ) {
+			if ( 'url' === $sr[2] ) {
+				$sr[1] = '<a href="' . esc_url( $sr[1] ) . '" target="_blank" rel="noopener nofollow">Xem tài liệu ↗</a>';
+			} elseif ( 'list' === $sr[2] ) {
+				$sr[1] = implode( '; ', array_map( 'trim', preg_split( '/\s*;\s*/u', $sr[1] ) ) );
+			}
+			$rows[] = array( $sr[0], $sr[1], 'url' === $sr[2] );
+		}
+	}
 	foreach ( preg_split( '/\r\n|\r|\n/', (string) $raw ) as $line ) {
 		if ( strpos( $line, '|' ) !== false && 0 !== stripos( trim( $line ), 'Thông số|' ) ) {
 			$rows[] = array_map( 'trim', explode( '|', $line, 2 ) );
@@ -170,7 +180,7 @@ function fhb_single_specs() {
 	$many = count( $rows ) > 10;
 	echo '<div class="sp-specs' . ( $many ? ' is-collapsed' : '' ) . '" data-specs><h3>Thông số ' . esc_html( $product->get_name() ) . '</h3><dl>';
 	foreach ( $rows as $r ) {
-		echo '<div><dt>' . esc_html( $r[0] ) . ':</dt><dd>' . esc_html( $r[1] ) . '</dd></div>';
+		echo '<div><dt>' . esc_html( $r[0] ) . ':</dt><dd>' . ( ! empty( $r[2] ) ? wp_kses_post( $r[1] ) : esc_html( $r[1] ) ) . '</dd></div>';
 	}
 	echo '</dl>';
 	if ( $many ) {

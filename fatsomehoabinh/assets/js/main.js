@@ -424,4 +424,62 @@
 			io.observe(status);
 		}
 	}
+
+	/* ---------- Ô tính: gạch (m² → thùng) ---------- */
+	$$('[data-calc-tile]').forEach(function (c) {
+		var m2 = parseFloat(c.dataset.m2), area = c.querySelector('[data-calc-area]'), waste = c.querySelector('[data-calc-waste]');
+		var out = c.querySelector('[data-calc-out]'), apply = c.querySelector('[data-calc-apply]'), price = parseFloat(c.dataset.price || 0), boxes = 0;
+		var fmt = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; };
+		var run = function () {
+			var a = parseFloat(area.value || 0);
+			if (!a) { out.textContent = 'Nhập diện tích để tính số thùng.'; apply.hidden = true; return; }
+			var need = a * (1 + parseFloat(waste.value));
+			boxes = Math.ceil(need / m2);
+			out.innerHTML = 'Cần <b>' + boxes + ' thùng</b> (≈ ' + (boxes * m2).toFixed(2).replace('.', ',') + ' m², đã tính hao hụt)' + (price ? ' · Tạm tính <b>' + fmt(boxes * price) + '</b>' : '');
+			apply.hidden = false;
+		};
+		area.addEventListener('input', run); waste.addEventListener('change', run);
+		apply.addEventListener('click', function () {
+			var q = document.querySelector('form.cart input.qty');
+			if (q && boxes) { q.value = boxes; q.dispatchEvent(new Event('input', { bubbles: true })); q.dispatchEvent(new Event('change', { bubbles: true })); q.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+		});
+	});
+
+	/* ---------- Ô tính: sơn (m² → lít, gợi ý dung tích) ---------- */
+	$$('[data-calc-paint]').forEach(function (c) {
+		var cov = parseFloat(c.dataset.cov), unit = c.dataset.unit || 'L';
+		var area = c.querySelector('[data-calc-area]'), layers = c.querySelector('[data-calc-layers]'), out = c.querySelector('[data-calc-out]');
+		var form = document.querySelector('form.variations_form'), sizes = [];
+		var fmt = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; };
+		if (form) {
+			try {
+				JSON.parse(form.dataset.product_variations || '[]').forEach(function (v) {
+					var slug = '';
+					for (var k in v.attributes) { if (k.indexOf('dung-tich') > -1) slug = v.attributes[k]; }
+					var m = /^(\d+)(?:-(\d+))?-(l|kg)$/i.exec(slug);
+					if (m && v.is_purchasable && v.is_in_stock) sizes.push({ q: parseFloat(m[1] + '.' + (m[2] || 0)), price: v.display_price, label: m[1] + (m[2] ? ',' + m[2] : '') + ' ' + (m[3].toLowerCase() === 'l' ? 'L' : 'kg') });
+				});
+			} catch (e) {}
+			sizes.sort(function (a, b) { return b.q - a.q; });
+		}
+		var suggest = function (need) {
+			if (!sizes.length) return '';
+			var rest = need, pick = [];
+			sizes.forEach(function (s, i) {
+				var isLast = i === sizes.length - 1;
+				var n = isLast ? Math.ceil(rest / s.q) : Math.floor(rest / s.q);
+				if (n > 0) { pick.push([n, s]); rest -= n * s.q; }
+			});
+			if (rest > 0.0001) { var smallFit = sizes.slice().reverse().filter(function (s) { return s.q >= rest; })[0]; if (smallFit) pick.push([1, smallFit]); }
+			var cost = 0, txt = pick.map(function (p) { cost += p[0] * p[1].price; return p[0] + ' × ' + p[1].label; }).join(' + ');
+			return '<br>Gợi ý mua: <b>' + txt + '</b>' + (cost ? ' · Tạm tính <b>' + fmt(cost) + '</b>' : '');
+		};
+		var run = function () {
+			var a = parseFloat(area.value || 0), l = parseInt(layers.value || 1, 10);
+			if (!a) { return; }
+			var need = a * l / cov;
+			out.innerHTML = 'Cần khoảng <b>' + need.toFixed(1).replace('.', ',') + ' ' + unit + '</b> cho ' + a + ' m² × ' + l + ' lớp (theo độ phủ lý thuyết ' + String(cov).replace('.', ',') + ' m²/' + unit + '/lớp).' + suggest(need);
+		};
+		area.addEventListener('input', run); layers.addEventListener('input', run);
+	});
 })();

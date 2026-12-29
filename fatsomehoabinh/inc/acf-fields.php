@@ -161,6 +161,7 @@ add_action( 'acf/init', function () {
 		'fields'   => array(
 			fhb_imgf( 'cat_banner', 'Banner đầu trang danh mục (1200x150)' ),
 			fhb_f( 'cat_banner_title', 'Tiêu đề khối ưu đãi', 'text', array( 'placeholder' => 'ƯU ĐÃI SỐC' ) ),
+			fhb_f( 'cat_filters', 'Bộ lọc hiển thị ở danh mục này (để trống = tự động theo sản phẩm; danh mục con dùng theo danh mục cha nếu để trống)', 'checkbox', array( 'choices' => array(), 'layout' => 'horizontal', 'return_format' => 'value' ) ),
 			fhb_f( 'cat_hero', 'Khối ưu đãi đầu trang', 'select', array( 'choices' => array( '' => 'Tự động (ẩn với nhánh Gạch)', 'show' => 'Luôn hiện', 'hide' => 'Ẩn' ), 'allow_null' => 0 ) ),
 		),
 		'location' => array( array( array( 'param' => 'taxonomy', 'operator' => '==', 'value' => 'product_cat' ) ) ),
@@ -183,7 +184,7 @@ add_action( 'acf/init', function () {
 		'key'      => 'group_fhb_brand',
 		'title'    => 'Hiển thị thương hiệu',
 		'fields'   => array(
-			fhb_f( 'brand_groups', 'Nhóm (trang Thương hiệu & mega menu)', 'checkbox', array( 'choices' => array( 'tbvs' => 'Thiết bị vệ sinh', 'bep' => 'Thiết bị bếp & gia dụng', 'gach' => 'Gạch ốp lát' ), 'return_format' => 'value' ) ),
+			fhb_f( 'brand_groups', 'Nhóm (trang Thương hiệu & mega menu)', 'checkbox', array( 'choices' => array( 'tbvs' => 'Thiết bị vệ sinh', 'bep' => 'Thiết bị bếp & gia dụng', 'gach' => 'Gạch ốp lát', 'son' => 'Sơn' ), 'return_format' => 'value' ) ),
 			fhb_f( 'brand_featured', 'Thương hiệu nổi bật (ô logo lớn)', 'true_false', array( 'ui' => 1 ) ),
 		),
 		'location' => array( array( array( 'param' => 'taxonomy', 'operator' => '==', 'value' => 'product_brand' ) ) ),

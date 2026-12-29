@@ -98,7 +98,17 @@ function fhb_filter_attribute_groups() {
 	usort( $atts, function ( $x, $y ) {
 		return (int) $x->attribute_id - (int) $y->attribute_id;
 	} );
+	// Cấu hình bộ lọc theo danh mục (Sản phẩm → Danh mục → "Bộ lọc hiển thị"); không có thì tự động theo bản định nghĩa.
+	$conf   = is_product_taxonomy() && 'product_cat' === get_queried_object()->taxonomy ? fhb_cat_filter_slugs( get_queried_object() ) : null;
+	$schema = function_exists( 'fhb_schema_attributes' ) ? fhb_schema_attributes() : array();
 	foreach ( $atts as $a ) {
+		if ( null !== $conf ) {
+			if ( ! in_array( $a->attribute_name, $conf, true ) ) {
+				continue;
+			}
+		} elseif ( isset( $schema[ $a->attribute_name ] ) && ! $schema[ $a->attribute_name ]['filter'] ) {
+			continue;
+		}
 		$tax = wc_attribute_taxonomy_name( $a->attribute_name );
 		if ( ! taxonomy_exists( $tax ) ) {
 			continue;
